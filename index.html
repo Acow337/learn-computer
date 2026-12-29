@@ -114,6 +114,29 @@
           </div>
         </div>
       </div>
+
+      <!-- NEW: Whole-Laptop System Architecture Live Scenario Theater -->
+      <div class="sim-card" style="margin-top:1.5rem;" id="archTheaterCard">
+        <div class="sim-header">
+          <div class="sim-title">🏗️ 全景架构剧场：一台现代笔记本电脑各子系统是如何联动运转的？</div>
+          <div class="sim-controls">
+            <span style="font-size:0.78rem; color:var(--text-secondary)">点击不同真实使用场景，观察整机硬件总线、DMA 与芯片协同动画！</span>
+          </div>
+        </div>
+        <div class="sim-body">
+          <div class="scenario-bar" id="archScenarioBar">
+            <button class="scenario-btn active" data-arch-scene="video">🎬 场景1：播放 4K 视频（硬解 + DMA 零卡顿）</button>
+            <button class="scenario-btn" data-arch-scene="web">🌐 场景2：打开网页（Wi-Fi → 内核协议栈 → 渲染）</button>
+            <button class="scenario-btn" data-arch-scene="game">🎮 场景3：大型 3D 游戏（CPU 逻辑 + GPU 满载 + 散热起飞）</button>
+            <button class="scenario-btn" data-arch-scene="save">💾 场景4：保存大文件（系统调用 → 页缓存 → NVMe 刷盘）</button>
+          </div>
+          <canvas id="wholeArchCanvas" class="sim-canvas" width="1120" height="430"></canvas>
+          <div class="narration-box" id="archNarration">
+            <span id="archNarrationText">正在演示：4K 视频流经 PCIe DMA 直接从 NVMe SSD 灌入统一内存，由专用硬件视频解码器与 GPU 渲染到显存，再经 eDP 排线以 60Hz 点亮屏幕——CPU 几乎无需搬运像素，因此极其省电！</span>
+            <span class="mono text-amber" id="archMetrics">总线负载: 14.2 GB/s · CPU 12% · GPU 28%</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ====================================================================
@@ -281,6 +304,29 @@
           <p>CPU 与内存之间由三束铜线/硅通道相连：<strong>地址总线</strong>（去哪找）、<strong>数据总线</strong>（搬运内容）、<strong>控制总线</strong>（读还是写）。它们共同决定了硬件带宽。</p>
         </div>
       </div>
+
+      <!-- NEW: Chapter 2B — 5-Stage CPU Pipeline & Branch Misprediction Animation -->
+      <div class="sim-card" style="margin-top:1.35rem;">
+        <div class="sim-header">
+          <div class="sim-title">🏭 实验 2B：现代 CPU 提速 5 倍的秘密——5 级指令流水线与分支预测</div>
+          <div class="sim-controls">
+            <div class="segmented-control" id="pipeModeControl">
+              <button class="seg-btn" data-pipe-mode="serial">关闭流水线 (串行慢)</button>
+              <button class="seg-btn active" data-pipe-mode="pipeline">开启 5 级流水线 (重叠并发)</button>
+            </div>
+            <button class="btn btn-rose btn-sm" id="btnTriggerMispredict">💥 触发分支预测失败</button>
+            <button class="btn btn-sm" id="btnPipeStep">⏭ 下一时钟拍</button>
+            <button class="btn btn-primary btn-sm" id="btnPipePlay">⏸ 暂停</button>
+          </div>
+        </div>
+        <div class="sim-body">
+          <canvas id="pipelineCanvas" class="sim-canvas" width="1120" height="290"></canvas>
+          <div class="narration-box" id="pipeNarration">
+            <span id="pipeNarrationText">观察 5 个硬件工位：取指(IF) → 译码(ID) → 执行(EX) → 访存(MEM) → 写回(WB)。开启流水线后，同一拍内有 5 条不同指令在芯片内并行推进，就像汽车装配线！</span>
+            <span class="mono text-cyan" id="pipeStats">周期: 0 · 已完成指令: 0 · IPC: 0.00</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- CHAPTER 3: Memory Hierarchy -->
@@ -383,6 +429,24 @@
           </div>
         </div>
       </div>
+
+      <!-- NEW: Chapter 3B — Cache Line (64B) & Spatial Locality Animation -->
+      <div class="sim-card">
+        <div class="sim-header">
+          <div class="sim-title">📦 实验 3B：缓存行 (Cache Line 64B) 动画——为什么连续读数组比随机读快 10 倍？</div>
+          <div class="sim-controls">
+            <button class="btn btn-emerald btn-sm" id="btnCacheSeq">▶ 顺序访问数组 (顺风车满载命中!)</button>
+            <button class="btn btn-rose btn-sm" id="btnCacheRand">▶ 随机跳跃访问 (疯狂 Cache Miss!)</button>
+          </div>
+        </div>
+        <div class="sim-body">
+          <canvas id="cacheLineCanvas" class="sim-canvas" width="1120" height="245"></canvas>
+          <div class="narration-box" id="cacheLineNarration">
+            <span id="cacheLineText">第一性原理细节：CPU 从内存读数据时，绝不只拿 1 个字节，而是一次“批发”相邻的 <strong>64 字节（一整条 Cache Line）</strong>！点击上方按钮对比顺序读与随机跳读的天壤之别。</span>
+            <span class="mono text-emerald" id="cacheLineStats">总耗时: 0 ns · 命中: 0 / 0</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- CHAPTER 4: GPU Parallelism, Power & Thermal -->
@@ -436,6 +500,27 @@
             <p style="font-size:0.84rem; color:var(--text-secondary); margin:0.75rem 0 0;">
               拖动负载滑块！电池输出的 <strong>11.4V</strong> 必须经 <strong>PMIC 电源芯片</strong> 精密降压到 <strong>~0.9V</strong> 给 CPU；开关翻转产生的焦耳热通过铜质热管传导至鳍片，风扇加速排风——这就是你跑大程序时笔记本“起飞”的物理原因。
             </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW: Chapter 4C — DMA Direct Memory Access Engine Animation -->
+      <div class="sim-card" style="margin-top:1.35rem;">
+        <div class="sim-header">
+          <div class="sim-title">🚚 实验 4C：架构核心秘诀——DMA 直接内存访问（为什么传大文件不卡死 CPU？）</div>
+          <div class="sim-controls">
+            <div class="segmented-control" id="dmaModeControl">
+              <button class="seg-btn" data-dma-mode="pio">传统 PIO（CPU 亲自搬砖，卡死!）</button>
+              <button class="seg-btn active" data-dma-mode="dma">现代 DMA 引擎（专职快递员直达 RAM）</button>
+            </div>
+            <button class="btn btn-primary btn-sm" id="btnStartDma">▶ 从 SSD 读取 512MB 视频</button>
+          </div>
+        </div>
+        <div class="sim-body">
+          <canvas id="dmaCanvas" class="sim-canvas" width="1120" height="250"></canvas>
+          <div class="narration-box" id="dmaNarration">
+            <span id="dmaText">现代笔记本架构里，CPU 只给 <strong>DMA 控制器</strong> 写一张快递单（源地址、目标内存地址、长度），随后立刻回去继续流畅渲染桌面；DMA 走 PCIe 专线直接把数据灌入 RAM，送完敲响中断通知 CPU！</span>
+            <span class="mono text-cyan" id="dmaMetrics">CPU 算力释放: 96%</span>
           </div>
         </div>
       </div>
@@ -553,6 +638,24 @@
           </div>
         </div>
       </div>
+
+      <!-- NEW: Chapter 6B — Context Switch Micro-Level Register & CR3 Swap Animation -->
+      <div class="sim-card">
+        <div class="sim-header">
+          <div class="sim-title">🔬 实验 6B：放大 1000 倍看“上下文切换”——CPU 寄存器与页表 CR3 如何瞬间换魂？</div>
+          <div class="sim-controls">
+            <button class="btn btn-emerald btn-sm" id="btnTriggerCtxSwitch">⚡ 触发一次完整上下文切换 (音乐 ⇄ 浏览器)</button>
+            <button class="btn btn-sm" id="btnCtxStep">⏭ 单步拆解</button>
+          </div>
+        </div>
+        <div class="sim-body">
+          <canvas id="ctxSwitchCanvas" class="sim-canvas" width="1120" height="275"></canvas>
+          <div class="narration-box os-narration">
+            <span id="ctxSwitchText">点击上方按钮，亲眼观察硬件时钟中断到来时：CPU 如何把当前进程的 <strong>RIP(执行位置)、RSP(栈顶)、RAX/RBX、CR3(页表基址)</strong> 打包存进内存 PCB，再把下一个进程的灵魂整体注入 CPU！</span>
+            <span class="mono text-emerald" id="ctxSwitchStage">待机 · 当前运行: 🎵 音乐播放</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- CHAPTER 7: Virtual Memory & Protection Rings -->
@@ -572,61 +675,86 @@
         </div>
       </div>
 
+      <!-- UPGRADED CHAPTER 7A: Full Bit-Level Multi-Level Page Table + TLB + Page Fault Walker -->
       <div class="sim-card">
         <div class="sim-header">
-          <div class="sim-title">🗺️ 实验 7：MMU 虚拟地址翻译 &amp; 缺页中断 (Page Fault) 模拟器</div>
+          <div class="sim-title">🗺️ 实验 7A：彻底看懂多级页表 + TLB 硬件查表全过程（逐比特动画剖析）</div>
           <div class="sim-controls">
-            <span style="font-size:0.8rem; color:var(--text-secondary)">点击左侧任意进程的虚拟页，观察硬件 MMU 如何翻译地址！</span>
+            <button class="btn btn-emerald btn-sm" id="btnPtPlay">▶ 播放完整查表动画</button>
+            <button class="btn btn-sm" id="btnPtStep">⏭ 单步剖析</button>
+            <button class="btn btn-sm" id="btnPtReset">↺ 重置</button>
           </div>
         </div>
         <div class="sim-body">
-          <div class="vm-grid">
-            <!-- Left: Virtual Spaces of 2 Apps -->
-            <div class="vm-panel">
-              <h5><span>进程虚拟视图 (都从 0x0000 开始!)</span><span class="text-violet">隔离</span></h5>
-              <div style="font-size:0.75rem; color:var(--cyan); margin-bottom:0.4rem; font-weight:600">🌐 进程 A：浏览器 (PID 102)</div>
-              <div id="vmPagesA"></div>
-              <div style="font-size:0.75rem; color:var(--violet); margin:0.75rem 0 0.4rem; font-weight:600">📝 进程 B：笔记软件 (PID 205)</div>
-              <div id="vmPagesB"></div>
-            </div>
+          <div class="scenario-bar" id="ptScenarioBar">
+            <button class="scenario-btn os-active" data-pt-scene="walk">🔍 场景1：首次访问 0x241F（TLB 未命中 → 遍历两级页表）</button>
+            <button class="scenario-btn" data-pt-scene="tlbhit">⚡ 场景2：访问同页 0x248A（TLB 快表瞬间命中，跳过内存查表!）</button>
+            <button class="scenario-btn" data-pt-scene="fault">🚨 场景3：访问 0x6104（Valid=0 缺页中断 → DMA 从 SSD Swap 调页）</button>
+            <button class="scenario-btn" data-pt-scene="prot">🛡️ 场景4：越权访问内核页 0xF020（U/S=0 → MMU 硬件拦击 SIGSEGV!）</button>
+          </div>
 
-            <!-- Middle: MMU Translation Live Diagram -->
-            <div class="vm-panel" style="display:flex; flex-direction:column; justify-content:space-between;">
-              <h5><span>CPU 硬件 MMU + 操作系统页表</span><span class="text-emerald">实时翻译</span></h5>
-              <canvas id="vmCanvas" class="sim-canvas" width="360" height="250"></canvas>
-              <div id="vmExplainBox" style="margin-top:0.7rem; font-size:0.82rem; color:var(--text-secondary); background:var(--bg-card); padding:0.65rem 0.8rem; border-radius:8px; border:1px solid var(--border-subtle);">
-                点击任意一个虚拟页（比如两个进程各自的 <code class="mono">0x0000</code>）看看它们为什么互不冲突，或者点击标记为 <span class="text-rose">SWAP</span> 的页面触发一次“缺页中断”！
-              </div>
+          <!-- Interactive 16-bit Address Bit Splitter -->
+          <div class="bit-breakdown-bar" id="ptBitBreakdown">
+            <div class="bit-seg" style="border-color:rgba(245,158,11,0.4)">
+              <span class="bit-seg-label">高 4 位：一级页目录索引 (PD Index)</span>
+              <span class="bit-seg-bits text-amber" id="ptBitsPd">0010 (目录 #2)</span>
+              <span class="bit-seg-desc">由 CR3 寄存器定位页目录表，按需创建子页表，省下 99% 内存</span>
             </div>
-
-            <!-- Right: Physical RAM + SSD Swap -->
-            <div class="vm-panel">
-              <h5><span>真实物理 RAM 帧 + SSD 交换区</span><span class="text-amber">硬件底层</span></h5>
-              <div style="font-size:0.74rem; color:var(--emerald); margin-bottom:0.4rem; font-weight:600">物理内存条 (Physical RAM)</div>
-              <div id="vmPhysicalFrames"></div>
-              <div style="font-size:0.74rem; color:var(--rose); margin:0.75rem 0 0.4rem; font-weight:600">SSD 交换文件 (Swap / 虚拟内存溢出)</div>
-              <div id="vmSwapFrames"></div>
+            <div class="bit-seg" style="border-color:rgba(56,189,248,0.4)">
+              <span class="bit-seg-label">中 4 位：二级页表索引 (PT Index)</span>
+              <span class="bit-seg-bits text-cyan" id="ptBitsPt">0100 (页表项 #4)</span>
+              <span class="bit-seg-desc">查出真实物理帧号 PFN，并核验 Valid / R/W / U/S 权限位</span>
+            </div>
+            <div class="bit-seg" style="border-color:rgba(167,139,250,0.4)">
+              <span class="bit-seg-label">低 8 位：页内偏移量 (Page Offset · 原封不动!)</span>
+              <span class="bit-seg-bits text-violet" id="ptBitsOff">0001 1111 (0x1F)</span>
+              <span class="bit-seg-desc">直接与查到的物理帧号 PFN 拼接，得到精确到字节的物理地址</span>
             </div>
           </div>
 
-          <!-- User Mode vs Kernel Mode -->
-          <div class="ring-bar">
-            <div>
-              <span class="mono text-violet" style="font-size:0.76rem; font-weight:700">USER SPACE · RING 3 (用户态)</span>
-              <p style="margin:0.25rem 0 0; font-size:0.82rem; color:var(--text-secondary)">
-                微信、浏览器、游戏运行在此。<strong>无权</strong>直接操作硬盘、网卡或别的进程内存；若越界访问，CPU 硬件当场拦截并报错（崩溃的只是这个 App，不会拖垮整台电脑）。
-              </p>
+          <div class="step-pills" id="ptStepPills"></div>
+
+          <canvas id="pageTableCanvas" class="sim-canvas" width="1120" height="430"></canvas>
+
+          <div class="narration-box os-narration" id="ptNarrationBox">
+            <span id="ptNarrationText">点击“播放完整查表动画”或“单步剖析”，看 CPU 硬件 MMU 如何拆解一个虚拟地址，从 CR3 出发走完两级页表、校验权限位，并与偏移量拼出最终物理内存地址！</span>
+            <span class="mono text-emerald" id="ptAddrOutput">虚拟 0x241F → 待翻译</span>
+          </div>
+
+          <details class="deep-dive">
+            <summary>为什么笔记本操作系统要用“多级页表（如 4 级页表）”而不是一张大平表？</summary>
+            <div class="deep-dive-body">
+              第一性原理算账：一台 64 位笔记本每个进程拥有高达 256 TB 虚拟地址空间。如果用一张连续平表映射所有 4KB 页，光是<strong>一个进程</strong>的页表就需要消耗几十 GB 内存，开机就爆了！采用<strong>树状多级页表</strong>后，只有程序实际用到的那几个分支才会在内存中分配二级/三级/四级页表，未使用的空白区域在顶层目录标记为 <code class="mono text-rose">Valid=0</code>，一个进程的页表开销瞬间压缩到几百 KB！而为了避免每次访存都要额外查 4 次内存，CPU 芯片内部还内置了极速硬件缓存 <strong>TLB (Translation Lookaside Buffer)</strong>，命中率高达 99% 以上！
             </div>
-            <div style="text-align:center;">
-              <button class="btn btn-emerald btn-sm" id="btnSyscallDemo">🚪 发起一次系统调用 (Syscall)</button>
-              <div class="mono" id="syscallAnimLabel" style="font-size:0.72rem; color:var(--text-muted); margin-top:0.35rem;">App → 敲门请求内核代办</div>
-            </div>
-            <div>
-              <span class="mono text-emerald" style="font-size:0.76rem; font-weight:700">KERNEL SPACE · RING 0 (内核态)</span>
-              <p style="margin:0.25rem 0 0; font-size:0.82rem; color:var(--text-secondary)">
-                操作系统内核与硬件驱动运行在此。拥有 CPU 全部特权指令：负责安全审查用户请求、修改页表、读写 SSD 与屏幕显存，办完后再切回用户态。
-              </p>
-            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- UPGRADED CHAPTER 7B: Full Ring 3 <-> Ring 0 System Call Hardware & Kernel Anatomy -->
+      <div class="sim-card">
+        <div class="sim-header">
+          <div class="sim-title">🚪 实验 7B：系统调用 (System Call) 全流程动画——App 如何跨越 Ring 3 → Ring 0 护城河？</div>
+          <div class="sim-controls">
+            <button class="btn btn-emerald btn-sm" id="btnSysPlay">▶ 播放完整调用流程</button>
+            <button class="btn btn-sm" id="btnSysStep">⏭ 单步剖析</button>
+            <button class="btn btn-sm" id="btnSysReset">↺ 重置</button>
+          </div>
+        </div>
+        <div class="sim-body">
+          <div class="scenario-bar" id="sysScenarioBar">
+            <button class="scenario-btn os-active" data-sys-scene="read">📄 read("笔记.txt")：读硬盘文件的完整 7 步</button>
+            <button class="scenario-btn" data-sys-scene="write">💾 write("保存数据")：写入内核页缓存极速返回</button>
+            <button class="scenario-btn" data-sys-scene="mmap">🧱 mmap(申请内存)：内核分配物理帧并改写页表</button>
+            <button class="scenario-btn" data-sys-scene="illegal">🚫 违规直访硬盘端口：看 CPU 特权环如何当场拦截!</button>
+          </div>
+
+          <div class="step-pills" id="sysStepPills"></div>
+
+          <canvas id="syscallCanvas" class="sim-canvas" width="1120" height="410"></canvas>
+
+          <div class="narration-box os-narration" id="sysNarrationBox">
+            <span id="sysNarrationText">点击“播放完整调用流程”或“单步剖析”，看普通 App 如何把调用号和参数塞进寄存器、执行 SYSCALL 特权陷入指令、切换内核栈、过安检、由驱动调度 DMA 读盘，再安全返回用户态！</span>
+            <span class="mono text-violet" id="sysCplBadge">CPU CPL = Ring 3 (用户态)</span>
           </div>
         </div>
       </div>
@@ -706,6 +834,26 @@
           </div>
         </div>
       </div>
+
+      <!-- NEW: Chapter 8C — Interrupt Vector Table (IDT) Live Dispatch Animation -->
+      <div class="sim-card" style="margin-top:1.35rem;">
+        <div class="sim-header">
+          <div class="sim-title">⚡ 实验 8C：硬件中断全景机制——APIC 中断控制器与中断向量表 (IDT) 实时分发</div>
+          <div class="sim-controls">
+            <button class="btn btn-sm" data-idt-irq="timer">⏱️ 触发时钟中断 (IRQ 0)</button>
+            <button class="btn btn-sm" data-idt-irq="kbd">⌨️ 触发键盘中断 (IRQ 1)</button>
+            <button class="btn btn-sm" data-idt-irq="nvme">💾 触发 NVMe DMA 完成 (IRQ 14)</button>
+            <button class="btn btn-sm" data-idt-irq="wifi">📶 触发 Wi-Fi 收到数据包 (IRQ 11)</button>
+          </div>
+        </div>
+        <div class="sim-body">
+          <canvas id="idtCanvas" class="sim-canvas" width="1120" height="275"></canvas>
+          <div class="narration-box os-narration">
+            <span id="idtText">点击上方任意硬件外设中断按钮！观察物理脉冲如何经 <strong>APIC 中断控制器</strong> 编号为中断向量号，让 CPU 立刻暂停当前任务、压栈保存现场、查 <strong>IDT 中断向量表</strong> 跳转执行对应的内核驱动程序 (ISR)，完事后执行 <code class="mono">IRET</code> 无缝恢复原任务！</span>
+            <span class="mono text-amber" id="idtStatus">当前监听 4 路硬件 IRQ 线路…</span>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ====================================================================
@@ -779,7 +927,9 @@
   <!-- Modular scripts (compatible with both http:// and direct file:// opening) -->
   <script src="js/hero-laptop.js"></script>
   <script src="js/sim-hardware.js"></script>
+  <script src="js/sim-arch.js"></script>
   <script src="js/sim-os.js"></script>
+  <script src="js/sim-os-deep.js"></script>
   <script src="js/sim-finale.js"></script>
 </body>
 </html>

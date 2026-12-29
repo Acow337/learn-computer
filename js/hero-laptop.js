@@ -15,18 +15,19 @@
   }
   window.LearnComputer.setupHiDPI = setupHiDPI;
 
-  // Rounded rectangle helper
+  // Rounded rectangle helper (safely clamps radius to half width/height)
   function roundRect(ctx, x, y, w, h, r) {
+    const cr = Math.max(0, Math.min(r, w / 2, h / 2));
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.moveTo(x + cr, y);
+    ctx.lineTo(x + w - cr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + cr);
+    ctx.lineTo(x + w, y + h - cr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - cr, y + h);
+    ctx.lineTo(x + cr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - cr);
+    ctx.lineTo(x, y + cr);
+    ctx.quadraticCurveTo(x, y, x + cr, y);
     ctx.closePath();
   }
   window.LearnComputer.roundRect = roundRect;

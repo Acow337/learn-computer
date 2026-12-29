@@ -675,6 +675,7 @@ body {
 
 .sim-canvas {
   width: 100%;
+  height: auto;
   display: block;
   border-radius: var(--radius-md);
   background: var(--bg-deep);
@@ -1535,6 +1536,175 @@ details.deep-dive .deep-dive-body {
   background: var(--bg-deep);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
+}
+
+/* Deep Interactive Animation Stages (V2 Architecture Upgrade) */
+.step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.95rem;
+}
+
+.step-pill {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  padding: 0.34rem 0.7rem;
+  border-radius: 8px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.step-pill:hover {
+  border-color: var(--cyan);
+  color: var(--text-primary);
+}
+
+.step-pill.done {
+  border-color: rgba(16, 185, 129, 0.38);
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.step-pill.active {
+  border-color: var(--cyan);
+  color: #ffffff;
+  background: rgba(56, 189, 248, 0.2);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+}
+
+.step-pill.error-step {
+  border-color: var(--rose);
+  color: #fecdd3;
+  background: var(--rose-soft);
+}
+
+.narration-box {
+  margin-top: 0.85rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--cyan);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+}
+
+.narration-box.os-narration {
+  border-left-color: var(--emerald);
+}
+
+.narration-box.warn-narration {
+  border-left-color: var(--rose);
+  background: rgba(251, 113, 133, 0.06);
+}
+
+.bit-breakdown-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.bit-seg {
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.6rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.bit-seg-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.bit-seg-bits {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.bit-seg-desc {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.scenario-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.95rem;
+}
+
+.scenario-btn {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.scenario-btn:hover {
+  border-color: var(--cyan);
+  color: var(--text-primary);
+}
+
+.scenario-btn.active {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: var(--cyan);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+}
+
+.scenario-btn.os-active {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+  color: var(--emerald);
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.22);
+}
+
+.scenario-btn.danger-active {
+  background: var(--rose-soft);
+  border-color: var(--rose);
+  color: #fda4af;
+}
+
+.legend-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  margin-top: 0.65rem;
+}
+
+.legend-inline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
 }
 
 /* Footer */
