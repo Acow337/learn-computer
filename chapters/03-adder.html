@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>加法 · 电脑到底怎么工作</title>
+  <meta name="description" content="没有哪个门懂得加法。看判断怎么拼成算数，再看加法器在算完之前会输出哪些错的答案。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="3">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 3 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 3 章：加法</h1>
+      <p class="ask">门只会判断真假，没有哪个门懂得 1 加 1 等于几。算数是从哪里冒出来的？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="prose">
+        <h2>加一位，其实是两个判断</h2>
+        <p>竖式加法你早就会：对齐，从右往左一位一位加，满了就往左进一。二进制更省事，每一位最多也就三个 1 相加：甲、乙，还有右边传来的进位。</p>
+        <p>所以加一位只要回答两个问题。1 的个数是单数吗？是，这一位就写 1。1 满两个了吗？满了，就向左进 1。两个都是判断，而判断你已经会造了。</p>
+      </div>
+      <figure class="lab">
+        <svg id="cell" role="group" aria-label="9 个与非门搭成的全加器"></svg>
+        <p class="verdict" id="cell-verdict"></p>
+        <figcaption>点左边的三个圆圈，改甲、乙和进位。这样一个小电路叫全加器，用了 9 个与非门，36 个晶体管。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>排成一排，进位得一格一格传</h2>
+          <p>八个全加器排成一排，右边的进位接到左边，就能加八位的数，也就是 0 到 255。</p>
+          <p>只是门不会立刻算好。输入一变，每个门都要过一小会儿才跟着变，这叫一个门延迟。右边还没算完，左边拿到的进位就是旧的，算出来自然是错的。</p>
+        </div>
+        <p class="note">真正的处理器会多花一些门，提前算出哪里会进位，不用傻等它一格格传过来。但再快也要时间，没算完之前照样是错的。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="wave-controls"></div>
+        <div class="beside">
+          <div class="wave" id="wave"></div>
+          <div>
+            <p class="verdict" id="wave-verdict"></p>
+            <figcaption>每一行是过了一个门延迟之后，从输出端读到的数。带红框的位还是错的。最左边多出来的一位，是最后那个进位。甲和乙的每一位都可以点。</figcaption>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>减法不用另造一台</h2>
+          <p>把减数的每一位都反过来，再多加一个 1，得到的就是相减的结果。最左边多出来的进位扔掉不要。</p>
+          <p>还是那台加法器，只在门口加一排“要不要反过来”的开关，加法和减法就都有了。比大小也靠它：减一下，看看结果是正是负。</p>
+        </div>
+        <p class="note">不够减的时候，结果的最高位会是 1。约定好“最高位是 1 就算负数”，214 和 −42 就是同一串电压，只看你打算怎么读。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="sub-controls"></div>
+        <div class="beside">
+          <div class="wave" id="sub"></div>
+          <div>
+            <p class="verdict" id="sub-verdict"></p>
+            <figcaption>把甲拖到比乙小，看看不够减的时候会怎样。</figcaption>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>你的处理器也会丢掉最后那个进位</h2>
+      <div class="prose">
+        <p>加法器做了多宽，就只装得下多大的数。程序里最常用的整数是 32 位，最大能到 2,147,483,647。给它再加 1，会怎么样？</p>
+      </div>
+      <div class="bits32" id="bits32"></div>
+      <p class="big" id="overflow">2,147,483,647</p>
+      <button class="btn solid go" type="button" id="add-one">让处理器加 1</button>
+      <div class="readout" id="overflow-text" hidden>
+        <p>进位一路传到最高位，而最高位是管正负的，于是最大的数一下变成了最小的数。这是你的处理器刚刚真的算出来的，用的就是一条 32 位加法指令。</p>
+        <p class="soft">很多老系统用 32 位整数数秒，从 1970 年数起。到 2038 年 1 月 19 日，它们就会撞上这件事。</p>
+      </div>
+    </div></section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>进位没传完的时候，加法器会一本正经地输出错的数。它自己不知道错，也不会喊一声“好了”。那该什么时候去看结果？</p>
+    <a href="04-clock.html">时钟</a>
+  </div></nav>
+
+  <script src="../js/core/gates.js"></script>
+  <script src="../js/core/probe.js"></script>
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/ui/schematic.js"></script>
+  <script src="../js/pages/03-adder.js"></script>
+</body>
+</html>

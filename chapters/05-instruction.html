@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>指令 · 电脑到底怎么工作</title>
+  <meta name="description" content="电路焊死了，却什么都能做，因为要做什么也写成了数。程序和画面放在同一块内存里，随便翻一位看看。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="5">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 5 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 5 章：指令</h1>
+      <p class="ask">芯片出厂以后，里面的电路一根线都改不了。可它早上放电影，下午算账，晚上打游戏。它是怎么做到的？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>把“要做什么”也写成数</h2>
+          <p>加法器的两个数从哪个寄存器来，结果送到哪里，是加还是减，都由几根控制线决定。这几根线上无非是 0 和 1，所以它们本身就能写成一个数。这个数就是指令。</p>
+          <p>电路不用改，换一串数，它就换一件事做。而这串数和别的数一样，放在内存里。</p>
+          <p>下面这块内存，一行 16 位。上面 10 行是程序，下面 16 行是画面，黄色就是亮着的点。先让它跑一遍，再随便翻一位，看会变成什么。</p>
+        </div>
+        <p class="note">内存里没有任何记号写着哪些是程序、哪些是数据，处理器走到哪里，就把哪里当指令。很多攻击手段就是想办法把数据变成程序，所以今天的系统会给内存贴上标签：能写的不许执行，能执行的不许写。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="programs"></div>
+        <div class="mem-lab">
+          <div class="mem" id="mem"></div>
+          <div class="mem-side">
+            <div class="controls" id="run"></div>
+            <p class="verdict" id="run-verdict" role="status"></p>
+            <h3 id="next-title">下一条要执行的</h3>
+            <dl class="fields" id="fields"></dl>
+            <p class="meaning" id="meaning"></p>
+            <div class="regs" id="regs"></div>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>处理器一辈子只做这一件事</h2>
+        <p>从当前地址取一个数，按固定的位置拆开，照着做，地址加 2，再取下一个。时钟跳一下，它就走一步。看网页、打游戏、开视频会议，到了这里都是这一个循环。</p>
+        <p>通电的那一刻，寄存器和当前地址都是 0，所以第一条指令必须早就等在那里。真电脑里，那是主板上一块断了电也不会忘的芯片。它醒来以后，再一点点把操作系统从硬盘搬进内存。</p>
+      </div>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>你的处理器说哪种话</h2>
+      <div class="prose">
+        <p>哪个数代表加，哪个数代表跳，是设计处理器的人定的，各家不一样。手机和新的 Mac 多半用 ARM 那一套，大多数 Windows 电脑用 x86 那一套。</p>
+        <p>有个办法能让处理器自己露馅。无穷大减无穷大没有答案，它只能交出一个“这不是数”的记号，而记号的第一位，x86 填 1，ARM 填 0。</p>
+      </div>
+      <button class="btn solid go" type="button" id="ask-cpu">让它算无穷大减无穷大</button>
+      <div class="readout" id="cpu-out" hidden>
+        <p class="big" id="cpu-name"></p>
+        <p id="cpu-why"></p>
+        <dl class="fields" id="cpu-add"></dl>
+        <p id="cpu-text"></p>
+      </div>
+    </div></section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>很多指令都得去内存里取数。处理器跳一下不到 0.3 纳秒，内存回一次话却要将近 100 纳秒，够它干等三百下。</p>
+    <a href="06-cache.html">缓存</a>
+  </div></nav>
+
+  <script src="../js/core/cpu.js"></script>
+  <script src="../js/core/asm.js"></script>
+  <script src="../js/core/probe.js"></script>
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/pages/05-instruction.js"></script>
+</body>
+</html>

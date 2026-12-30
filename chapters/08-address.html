@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>地址 · 电脑到底怎么工作</title>
+  <meta name="description" content="两个程序都往 0x2000 写数据，却互不相干。亲手改一改页表，再放一个捣乱的程序进来看看。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="8">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 8 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 8 章：地址</h1>
+      <p class="ask">记事程序把数据放在地址 0x2000，小球程序也放在 0x2000。两个一起跑，却谁也没踩到谁。怎么做到的？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>程序嘴里的地址，都不是真的</h2>
+          <p>内存切成一块一块，这台小电脑有 16 块，每块 4 KB。程序说的地址也按 4 KB 切成一页一页。哪一页落在哪一块，记在一张对照表里，叫页表。</p>
+          <p>程序每次读写内存，处理器都先查这张表，换成真正的位置再去。每个程序各有一张，换人的时候一起换。所以同样是 0x2000，两个程序去的是两个地方。</p>
+          <p>下面的对照表都能改。改完接着打字，看看会怎样。</p>
+        </div>
+        <p class="note">换地址只换最前面那一位。0x2ABC 查到第 5 块，就变成 0x5ABC，后面三位照抄。表里还记着这一页能不能写：代码那一页是只读的，程序改不了自己的指令。</p>
+      </div>
+      <figure class="lab">
+        <div class="map-lab">
+          <div>
+            <div class="machine framed" id="stage"></div>
+            <div class="controls" id="tricks"></div>
+            <p class="verdict" id="map-verdict" role="status"></p>
+          </div>
+          <div class="map" id="map"></div>
+        </div>
+        <figcaption>左边是程序说的地址，右边是真正的内存。粗线是此刻正在用的。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>放一个捣乱的程序进来</h2>
+        <p>这个程序只有 7 条指令，做一件事：从屏幕开始，把内存一路涂成条纹，涂到哪算哪。两台一样的小电脑，让它顶替小球。一台的页表什么都放行，另一台只给它自己该有的。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="rogue-controls"></div>
+        <div class="pair">
+          <div><h3>页表什么都放行</h3><div class="machine framed" id="open"></div><p class="verdict" id="open-verdict" role="status"></p></div>
+          <div><h3>页表只给它自己的</h3><div class="machine framed" id="shut"></div><p class="verdict" id="shut-verdict" role="status"></p></div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>它去改自己的页表不就行了</h2>
+          <p>改不了。页表放在内核的内存里，它自己的表上没有那一块，够不着。想换一张表，得用一条特别的指令，而处理器只许内核执行它。别的程序一用，处理器当场停下，交给内核处置。</p>
+          <h2 class="second">撞墙也能是好事</h2>
+          <p>一个程序开口就要 1 GB，内核多半先口头答应，一块也不给。等它真的碰到哪一页，撞了墙，内核再当场补上那一页，让它重来一遍。程序毫无察觉，没用到的内存也就不用白白占着。</p>
+        </div>
+        <p class="note">这张表在真电脑上会大得吓人。48 位的地址，每 4 KB 一页，全列出来要 512 GB。所以真的页表通常分成四层，像书的目录套着目录，没用到的部分连表都不建。</p>
+      </div>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>让你的处理器撞一次墙</h2>
+      <div class="prose">
+        <p>这个网页也有自己的内存。按下去，它会去读一个没有分给它的地址。处理器查不到，就会停下来，把事情交给操作系统，操作系统再转告浏览器。</p>
+      </div>
+      <button class="btn solid go" type="button" id="crash">撞上去</button>
+      <div class="readout" id="crash-out" hidden>
+        <p class="big" id="crash-time"></p>
+        <p id="crash-text" role="status"></p>
+      </div>
+    </div></section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>内存管好了，程序之间也相安无事。可一断电，内存里什么都不剩。写了一下午的文章，怎么才能留下来？</p>
+    <a href="09-file.html">文件</a>
+  </div></nav>
+
+  <script src="../js/core/cpu.js"></script>
+  <script src="../js/core/asm.js"></script>
+  <script src="../js/core/rom.js"></script>
+  <script src="../js/core/kernel.js"></script>
+  <script src="../js/core/probe.js"></script>
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/ui/stage.js"></script>
+  <script src="../js/pages/08-address.js"></script>
+</body>
+</html>

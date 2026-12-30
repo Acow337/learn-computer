@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>与非门 · 电脑到底怎么工作</title>
+  <meta name="description" content="判断不用另外发明，它藏在开关的接法里。只用一种零件，亲手接出所有的判断。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="2">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 2 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 2 章：与非门</h1>
+      <p class="ask">一个开关只听一个信号的。电脑要做的却是判断：两个条件都满足才行，或者满足一个就行。开关怎么会做判断？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="prose">
+        <h2>怎么接，就怎么判断</h2>
+        <p>判断不用另外发明，它藏在接法里。两个开关一前一后，电想走过去，两个都得接通，这就是“且”。两个开关并排，有一个接通就能过去，这就是“或”。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="ab"></div>
+        <div class="pair">
+          <div><h3>一前一后</h3><svg id="series" role="img" aria-label="两个开关串联"></svg><p class="verdict" id="series-verdict"></p></div>
+          <div><h3>并排</h3><svg id="parallel" role="img" aria-label="两个开关并联"></svg><p class="verdict" id="parallel-verdict"></p></div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>芯片里真正用的门</h2>
+          <p>真正的芯片把两种接法合进一个零件。上面两个开关并排接电源，给 0 才通；下面两个一前一后接地，给 1 才通。不管输入是什么，输出总有一条路可走：要么通到电源，要么通到地。</p>
+          <p>点一下甲和乙，把四种情况都试一遍。</p>
+        </div>
+        <p class="note">为什么不直接做“且”？因为靠电源那一侧的开关天生反着来，给 0 才通。想要“且”，得在后面再接一个反相器，多花两个晶体管。芯片里最便宜的，恰好是“且”的反面。</p>
+      </div>
+      <figure class="lab two">
+        <svg id="nand" role="group" aria-label="与非门的四个晶体管"></svg>
+        <div>
+          <table class="truth">
+            <thead><tr><th>甲</th><th>乙</th><th>输出</th></tr></thead>
+            <tbody id="nand-table"></tbody>
+          </table>
+          <p class="verdict" id="nand-verdict"></p>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>只用这一种，够吗？</h2>
+          <p>够。任何判断都能只用与非门拼出来，不信你来接。</p>
+          <p>横着的线是信号：甲、乙，还有前面每个门的输出。每个门顶上竖着两根输入线。点一下交叉的地方，就把那根输入接到那个信号上。最后一个门的输出，就是你的答案。</p>
+        </div>
+        <p class="note">阿波罗飞船的导航计算机就是这么造的：整台机器的逻辑只用了一种门，大约 5600 个。它用的是三输入的或非门，和与非门一样，单靠自己就能拼出一切。（<a href="https://www.righto.com/2019/09/a-computer-built-from-nor-gates-inside.html">拆解文章，英文</a>）</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="goal"></div>
+        <div class="two">
+          <svg id="puzzle" role="group" aria-label="接线板"></svg>
+          <div>
+            <table class="truth">
+              <thead><tr><th>甲</th><th>乙</th><th>你的</th><th>应该是</th><th><span class="sr">对不对</span></th></tr></thead>
+              <tbody id="puzzle-table"></tbody>
+            </table>
+            <p class="verdict" id="puzzle-verdict" role="status"></p>
+            <div class="controls" id="puzzle-buttons"></div>
+          </div>
+        </div>
+      </figure>
+    </section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>判断都能做了。可是算数呢？没有哪个门懂得 1 加 1 等于几。</p>
+    <a href="03-adder.html">加法</a>
+  </div></nav>
+
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/ui/schematic.js"></script>
+  <script src="../js/pages/02-gate.js"></script>
+</body>
+</html>

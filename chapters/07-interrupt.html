@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中断 · 电脑到底怎么工作</title>
+  <meta name="description" content="一个程序拿到处理器就不撒手，操作系统怎么把它抢回来？把闹钟关掉，看你打的字被压在哪里。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="7">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 7 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 7 章：中断</h1>
+      <p class="ask">操作系统也只是一段程序。别人在跑的时候，它一条指令都执行不了。那它靠什么把处理器抢回来？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>装一个谁也拦不住的闹钟</h2>
+          <p>处理器里有个闹钟，跟着时钟数数，数到头就响。一响，不管正在跑谁的程序，处理器都会停下来，跳到操作系统内核里一个固定的地址。这就叫中断。闹钟归内核管，别的程序关不掉它。</p>
+          <p>下面这台小电脑放慢了 10 倍。先随便打几个字，再把闹钟关掉，接着打。</p>
+        </div>
+        <p class="note">键盘也能打断处理器。按下一个键，内核会马上醒来，把字收进一小块缓冲区，然后让刚才的程序接着跑。要把字显示出来，得由记事程序开口，这就要等轮到它。</p>
+      </div>
+      <figure class="lab">
+        <div class="two">
+          <div class="machine framed" id="stage"></div>
+          <div>
+            <div class="controls" id="alarm"></div>
+            <p class="verdict" id="alarm-verdict" role="status"></p>
+          </div>
+        </div>
+        <div class="lanes">
+          <div class="lane-names"><span>按下</span><span>内核</span><span>记事程序</span><span>小球程序</span><span>显示</span></div>
+          <canvas id="lanes" role="img" aria-label="最近四秒，处理器在为谁工作"></canvas>
+        </div>
+        <figcaption>最近四秒里，处理器在为谁干活。最上面一行是你按键的时刻，最下面一行是那个字出现在屏幕上的时刻，两头错开多远，你就等了多久。记事程序那一行几乎是空的，因为它只执行几条指令，画字的活请内核代劳了。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>换人的时候，到底换了什么</h2>
+        <p>程序跑到一半，手里的东西全在那几个寄存器里。内核把它们原样抄进内存里的一份档案，再把另一个程序的档案装回处理器。等下次轮到它，又原样装回来。</p>
+        <p>一步步走一遍，盯住小球的那几个数。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="switch-controls"></div>
+        <div class="beside">
+          <table class="regtable" id="regtable"></table>
+          <p class="verdict" id="switch-verdict" role="status"></p>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>一次给多久合适</h2>
+          <p>一次给得太长，后面的人等得久，打字就不跟手。给得太短，处理器光忙着换人了：这台小电脑每换一次，内核要执行 52 条指令。</p>
+        </div>
+        <p class="note">Linux 默认一次大约给 3 毫秒，够处理器执行上千万条指令。换一次人只要一两微秒，摊下来几乎不花钱。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="slice-controls"></div>
+        <div class="pair">
+          <div><h3>按一个键，平均等多少毫秒才显示</h3><svg id="wait-chart" role="img" aria-label="时间片越长，等得越久"></svg></div>
+          <div><h3>处理器有百分之几的时间花在换人上</h3><svg id="cost-chart" role="img" aria-label="时间片越短，换人越费时间"></svg></div>
+        </div>
+        <p class="verdict" id="slice-verdict"></p>
+        <figcaption>横轴是一次给多少条指令，每往右一格多 10 倍。每个点都是让小电脑实际跑一遍数出来的，按它每秒 3 万条指令折算成毫秒。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>没事做就睡觉</h2>
+        <p>键盘、鼠标、硬盘、网卡用的都是同一招：有事了就打断处理器，不用它一遍遍地来问。</p>
+        <p>所以没有程序想跑的时候，内核可以放心地执行一条“睡觉”的指令，等下一次中断来叫醒它。你停下来读这段话，处理器的大部分核心就在这样睡着。笔记本能用一整天，靠的主要是它大部分时间都没在干活。</p>
+      </div>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>把这个网页霸占两秒</h2>
+      <div class="prose">
+        <p>同一个网页里的脚本之间没有闹钟：一段代码跑起来，别的都得等它自己跑完。按下去，它会空转两秒。<span id="hog-ask">趁这时候打几个字，再晃一晃鼠标，看看别的程序停了没有。</span></p>
+      </div>
+      <canvas class="alive" id="alive" role="img" aria-label="由这个网页自己画的小球"></canvas>
+      <div class="controls go">
+        <button class="btn solid" type="button" id="hog">霸占两秒</button>
+        <input class="field-in" type="text" id="typed" placeholder="在这里打字" aria-label="在这里打字" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </div>
+      <div class="readout" id="hog-out" role="status"></div>
+    </div></section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>几个程序能轮流用处理器了。可它们的数据都躺在同一块内存里，轮到谁，谁就能往任何地址写。写到别人头上怎么办？</p>
+    <a href="08-address.html">地址</a>
+  </div></nav>
+
+  <script src="../js/core/cpu.js"></script>
+  <script src="../js/core/asm.js"></script>
+  <script src="../js/core/rom.js"></script>
+  <script src="../js/core/kernel.js"></script>
+  <script src="../js/core/probe.js"></script>
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/ui/stage.js"></script>
+  <script src="../js/pages/07-interrupt.js"></script>
+</body>
+</html>

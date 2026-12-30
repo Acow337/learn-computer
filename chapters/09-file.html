@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>文件 · 电脑到底怎么工作</title>
+  <meta name="description" content="硬盘只认得编了号的小格子。看文件怎么靠记账记出来，删掉的字为什么还在，写到一半断电又会怎样。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="9">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 9 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 9 章：文件</h1>
+      <p class="ask">内存一断电就忘。硬盘不会忘，可它只认得一个个编了号的格子，不知道什么叫“文件”。那文件是从哪来的？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>文件是记账记出来的</h2>
+          <p>这块小硬盘有 56 个格子，每格正好放得下 4 个汉字。第一行不放内容，专门记账：0 号是占用表，哪一格有人用，对应的点就亮着；1 到 7 号是目录，每格记一个文件，叫什么名字，内容依次在哪几格。</p>
+          <p>随便打开一个，再删掉一个。留意删除的时候，硬盘到底写了哪几格。</p>
+        </div>
+        <p class="note">固态硬盘有点不同。删除以后，系统会告诉它哪些格子不要了，它可能很快就真的擦掉，再也捞不回来。机械硬盘上的旧内容会一直留着，直到被新的盖住。</p>
+      </div>
+      <figure class="lab">
+        <div class="disk-lab">
+          <div class="disk" id="disk"></div>
+          <div>
+            <h3>文件</h3>
+            <ul class="files" id="files"></ul>
+            <form class="controls" id="new-file">
+              <input class="field-in" type="text" id="new-text" maxlength="28" placeholder="写一句话" aria-label="新文件的内容" autocomplete="off">
+              <button class="btn" type="submit">存成新文件</button>
+            </form>
+            <p class="verdict" id="disk-verdict" role="status"></p>
+            <ol class="steps" id="disk-steps"></ol>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>写到一半，停电了</h2>
+        <p>存一个文件要写好几格，可硬盘一次只能写一格。要是正好在中间停电，账目和内容就对不上了。</p>
+        <p>办法是先别动手，把要做的每一步完整地抄进一个专门的地方，抄全了打个勾，再照着去做。这叫日志。停电以后开机，先看日志：打了勾，就照着重做一遍；没打勾，就当什么都没发生过。</p>
+        <p>拖动滑块，挑一个时刻停电。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="cut-controls"></div>
+        <div class="disk-lab">
+          <div class="disk" id="cut-disk"></div>
+          <div>
+            <p class="verdict" id="cut-verdict" role="status"></p>
+            <ol class="steps" id="cut-steps"></ol>
+          </div>
+        </div>
+        <figcaption>图上是停电以后重新开机看到的样子。最后一行是日志，56 号是打勾的地方。带红框和叉的格子出了问题。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>存好了，不等于已经写进去了</h2>
+        <p>硬盘比内存慢得多，所以你点了保存，字往往先放在内存里，软件就告诉你存好了。系统会攒一会儿，再一起写进硬盘。</p>
+        <p>拔 U 盘之前要先“弹出”，就是让系统把还压在内存里的都写下去。</p>
+      </div>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>在你的硬盘上留一句话</h2>
+      <div class="prose">
+        <p id="keep-ask">写一句话，按下保存。然后关掉这个页面，关机也行，过几天再回来看。它只存在你这台机器上，不会发到别处。</p>
+      </div>
+      <form class="keep" id="keep">
+        <textarea id="keep-text" rows="3" maxlength="200" aria-label="想留下的话"></textarea>
+        <div class="controls">
+          <button class="btn solid" type="submit">保存</button>
+          <button class="btn" type="button" id="keep-clear">擦掉</button>
+        </div>
+      </form>
+      <div class="readout"><p id="keep-out" role="status"></p></div>
+    </div></section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>字存住了，也读得回来。可要让你看见，屏幕上几百万个点，每一个是什么颜色，都得有人算出来，一秒还要算几十遍。</p>
+    <a href="10-pixel.html">像素</a>
+  </div></nav>
+
+  <script src="../js/core/disk.js"></script>
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/pages/09-file.js"></script>
+</body>
+</html>

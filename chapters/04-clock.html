@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>时钟 · 电脑到底怎么工作</title>
+  <meta name="description" content="加法器算完之前输出的全是错的。把时钟调快，看一个计数器从哪里开始数错，再量一量你的处理器一秒跳多少下。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="4">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 4 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 4 章：时钟</h1>
+      <p class="ask">加法器算完之前，输出的全是错的，而且它自己不知道。谁来决定什么时候可以看结果？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>先得有东西记得住</h2>
+          <p>到现在为止，电路的输出只跟此刻的输入有关，输入一撤，什么都不剩。要记住一个数，得让电路自己撑住自己。</p>
+          <p>办法是把两个与非门的输出，互相接到对方的输入上。两根输入平时都是 1。按一下“存 1”，上面那根变 0；松手，它又回到 1，可输出还是你刚才存的样子。</p>
+        </div>
+        <p class="note">寄存器和缓存都靠这种互相顶着的结构记数，断了电就全忘了。内存用的是另一种更省地方的办法：往一个小电容里存一点电。电会漏，所以每隔几十毫秒就得重新充一遍。</p>
+      </div>
+      <figure class="lab">
+        <div class="two">
+          <svg id="latch" role="img" aria-label="两个互相咬住的与非门"></svg>
+          <div>
+            <div class="controls" id="latch-controls"></div>
+            <p class="verdict" id="latch-verdict" role="status"></p>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>到点了才看</h2>
+        <p>把这样的格子排成一排，前面加一道门，就是寄存器。门由一根一直在跳的线控制，这根线就是时钟。它每跳一下，寄存器把门口的数收进来；其余时间，门外怎么乱它都不理。</p>
+        <p>加法器中途那些错的结果，就这样没人看见了。前提是时钟跳得够慢，让最慢的那次进位也来得及传完。</p>
+        <p>下面是一个计数器：每跳一下，寄存器里的数过一遍加法器，加 1 再存回去。把时钟调快，看它从哪里开始数错。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="clock-controls"></div>
+        <svg id="count" role="img" aria-label="计数器数出来的数"></svg>
+        <p class="verdict" id="count-verdict"></p>
+        <figcaption>横着是时钟跳了多少下，竖着是寄存器里的数。虚线是该有的样子，数到 255 就从 0 重来。这不是画出来的，是 72 个与非门一拍一拍算出来的。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>想更快，就把长路切短</h2>
+          <p>时钟多快，由最慢的那条路说了算。想再快，就把长路切成几段，中间插上寄存器，每一跳只走一段。</p>
+          <p>一个结果现在要跳好几下才出来，可前一个还没走完，后一个已经跟进来了，像工厂里的流水线。每跳一下，照样有一个结果完工。</p>
+        </div>
+        <p class="note">切得太碎也没用。一段再短，也得做完一位加法，那就要 5 个门延迟。再往下切，时钟快不了，路却更长了。真正的处理器通常切成十几到二十段。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="pipe-controls"></div>
+        <svg id="pipe" role="img" aria-label="12 次加法的流水线"></svg>
+        <p class="verdict" id="pipe-verdict"></p>
+        <figcaption>12 次八位加法，一行一次。横着是时间，用门延迟来数。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>为什么不一直加快下去</h2>
+        <p>上面那个计数器从 0 数到 255，门一共要翻转 <b class="mono" id="flips">–</b> 次。每翻一次，就有一小股电从电源流到地，变成热。</p>
+        <p>频率翻倍，每秒翻转的次数就翻倍，热也翻倍。更麻烦的是，想让门翻得更快，得把电压也调高，而热量跟着电压的平方涨。大约从 2005 年起，主频就基本停在几 GHz 上下，厂家改成往一颗芯片里多放几个核心。</p>
+      </div>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>你的处理器一秒跳多少下</h2>
+      <div class="prose">
+        <p>让处理器做一长串加法，每一次都要用上一次的结果，它就没法同时做好几个，只能一跳一个。数数一秒做了多少个，就知道时钟一秒跳了多少下。</p>
+      </div>
+      <button class="btn solid go" type="button" id="measure">量一下</button>
+      <div class="readout" id="clock-out" hidden>
+        <p class="big" id="ghz" aria-live="polite"></p>
+        <p id="ghz-text"></p>
+      </div>
+    </div></section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>会算的电路有了，记得住的格子有了，还有时钟推着它一跳一跳往前走。可这个电路焊死了，只会加一。想让它干点别的，难道拆了重焊？</p>
+    <a href="05-instruction.html">指令</a>
+  </div></nav>
+
+  <script src="../js/core/gates.js"></script>
+  <script src="../js/core/probe.js"></script>
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/ui/schematic.js"></script>
+  <script src="../js/pages/04-clock.js"></script>
+</body>
+</html>

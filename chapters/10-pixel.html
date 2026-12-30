@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>像素 · 电脑到底怎么工作</title>
+  <meta name="description" content="把这个网站的黄色拆成 24 位，随便翻一位看看。再让处理器和显卡画同一张图，比比谁快。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="10">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 10 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 10 章：像素</h1>
+      <p class="ask">一块 4K 屏幕有 800 多万个点，每秒至少重画 60 遍。处理器再快，一个个算过来，来得及吗？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>一个点，24 位</h2>
+          <p>这个网站里，黄色只有一个意思：1。可黄色自己也是一个数。</p>
+          <p>屏幕上的每个点，其实是红、绿、蓝三盏小灯。每盏灯有多亮，用 8 位来记，从 0 到 255，合起来 24 位。下面就是本站这种黄色。随便翻一位，整个页面的黄色都会跟着变。</p>
+        </div>
+        <p class="note">屏幕上没有黄色的灯。红灯和绿灯一起亮，眼睛就以为自己看见了黄色。</p>
+      </div>
+      <figure class="lab">
+        <div class="beside">
+          <div class="rgb" id="rgb"></div>
+          <div class="dotview">
+            <div class="lamps" id="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+            <div class="swatch"></div>
+          </div>
+        </div>
+        <p class="verdict" id="rgb-verdict" role="status"></p>
+        <div class="controls"><button class="btn" type="button" id="rgb-back">换回本站的黄色</button></div>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>一个个算，还是一起算</h2>
+          <p>点亮一个字，照抄字形就行。可游戏、地图、视频里的每个点，都要经过一番计算才知道是什么颜色。</p>
+          <p>下面这张图，每个点都要把同一个公式反复算，最多算 600 遍。一份交给处理器的一个核心，从上到下一个个来。另一份交给显卡，它有几百到几千个小计算单元，一次算一大片。</p>
+        </div>
+        <p class="note">这场比赛对处理器不算公平。要是用上所有核心，再让每条指令同时算好几个数，它能快上几十倍。可要论一次铺开多少，还是显卡在行。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="race-controls"></div>
+        <div class="pair">
+          <div><h3>处理器，一个个来</h3><canvas class="plate" id="by-cpu" role="img" aria-label="处理器画的图"></canvas><p class="verdict" id="cpu-verdict"></p></div>
+          <div><h3>显卡，一起来</h3><canvas class="plate" id="by-gpu" role="img" aria-label="显卡画的图"></canvas><p class="verdict" id="gpu-verdict"></p></div>
+        </div>
+        <p class="verdict" id="paint-verdict" role="status"></p>
+      </figure>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>你这块屏幕，一秒要多少个颜色</h2>
+      <div class="prose">
+        <p>点数乘上每秒刷新的次数，就是显卡一秒钟要交出来的颜色。多半是个没概念的大数，所以再把它摊到每个点上。</p>
+      </div>
+      <button class="btn solid go" type="button" id="count-dots">数一数这块屏幕</button>
+      <div class="readout" id="dots-out" hidden>
+        <p class="big" id="dots-big"></p>
+        <p id="dots-text" role="status"></p>
+      </div>
+    </div></section>
+
+    <section class="wrap">
+      <div class="prose finale">
+        <h2>现在，从头再说一遍</h2>
+        <p>你按下 K。键盘<a href="07-interrupt.html">打断</a>了处理器，内核把这个字收下，等轮到记事程序，再替它画出来。</p>
+        <p>内核的每一步都是一条<a href="05-instruction.html">指令</a>，从内存里取来；常用的就近放在<a href="06-cache.html">缓存</a>，不必每次跑远路。<a href="04-clock.html">时钟</a>跳一下，走一步。几乎每一步都要过一遍<a href="03-adder.html">加法器</a>，加法器是<a href="02-gate.html">与非门</a>搭的，与非门是四个<a href="01-switch.html">开关</a>。</p>
+        <p>小球程序碰不到这个字，因为有<a href="08-address.html">页表</a>拦着。要是你把它存成了<a href="09-file.html">文件</a>，明天开机它还在。</p>
+        <p>然后屏幕照着内存，把 64 个点点亮。你看见了 K。</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="next" aria-label="回到开头"><div class="wrap">
+    <p>回到开头，再按一次键。还是那台小电脑，只是这回你知道每一层在忙什么了。</p>
+    <a href="../index.html">再按一次</a>
+  </div></nav>
+
+  <script src="../js/core/probe.js"></script>
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/pages/10-pixel.js"></script>
+</body>
+</html>

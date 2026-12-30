@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>开关 · 电脑到底怎么工作</title>
+  <meta name="description" content="导线上的电压要多细有多细，为什么电脑只认高和低两种？亲手把档位分细，看它怎么认错。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="1">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 1 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 1 章：开关</h1>
+      <p class="ask">导线上的电压可以是 0.1 伏，也可以是 0.73 伏，要多细有多细。为什么电脑只认两种，高和低？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>档位分得越细，越容易认错</h2>
+          <p>一根导线上的电压可以代表一个数。看起来最划算的办法是多分几档：0 伏当 0，0.1 伏当 1，一路往上排，一根线就能记下一位十进制数。</p>
+          <p>麻烦在于导线从来不安静。旁边的线一变化，它就跟着晃；温度变了，它也会漂。收信号的那一头只能看电压离哪一档最近，就当是哪一档。</p>
+        </div>
+        <p class="note">也有不得不多分几档的地方。固态硬盘为了省地方，一个小格子里会分 8 档甚至 16 档电压，所以它必须配上纠错码，而且写的次数多了会坏。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="level-controls"></div>
+        <svg id="levels" role="img" aria-label="200 次收到的电压"></svg>
+        <p class="verdict" id="level-verdict"></p>
+        <figcaption>每个点是一次收到的电压，横线是档位。红叉离别的档位更近，被认错了。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>只有两档，噪声才洗得掉</h2>
+        <p>一个信号要穿过几十级电路，每一级都会掺进一点新的噪声。如果每一级只是照着抄，噪声会一级一级攒起来，走到头就面目全非。</p>
+        <p>只有高低两档时，每一级可以换个做法：先判断收到的算高还是算低，再送出一个干净的高或低。前面攒下的噪声，到这里就清零了。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="chain-controls"></div>
+        <div class="pair">
+          <div><h3>每级照着抄</h3><svg id="copy" role="img" aria-label="照抄 20 级之后的电压"></svg><p class="verdict" id="copy-verdict"></p></div>
+          <div><h3>每级重新判断</h3><svg id="judge" role="img" aria-label="每级重新判断，20 级之后的电压"></svg><p class="verdict" id="judge-verdict"></p></div>
+        </div>
+        <figcaption>两边各有 30 个信号，从左走到右，要过 20 级。两边掺进去的噪声一模一样。红线是走到头变了样的。</figcaption>
+      </figure>
+    </section>
+
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>会判断高低的零件</h2>
+          <p>做这件事的零件是晶体管，一种由电来控制的开关。控制端一通电，另外两头就接通；控制端没电，就断开。里面没有东西在动，只是电场把一条路打开或关上，所以它一秒能开关几十亿次。</p>
+          <p>晶体管有两种，脾气相反：一种给 1 接通，一种给 0 接通（图里带小圆圈的那个）。把它们叠在电源和地中间，进 1 就出 0，进 0 就出 1，叫反相器。</p>
+        </div>
+        <p class="note">曲线两头是平的，这就是它能洗掉噪声的原因。输入歪一点，输出几乎不动；只有走到正中间，它才犹豫。</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="inv-controls"></div>
+        <div class="pair">
+          <svg id="inverter" role="img" aria-label="反相器：上面一个开关接电源，下面一个开关接地"></svg>
+          <svg id="curve" role="img" aria-label="反相器的输入输出曲线"></svg>
+        </div>
+        <p class="verdict" id="inv-verdict"></p>
+        <figcaption>曲线是用晶体管的电流公式一点点算出来的，电源取 1 伏。</figcaption>
+      </figure>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>你正盯着一大片开关</h2>
+      <div class="readout">
+        <p class="big" id="screen-count">–</p>
+        <p id="screen-text"></p>
+        <p class="soft">处理器里的更密：一颗 Apple M4 里有 280 亿个。</p>
+      </div>
+    </div></section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>现在有了听话的开关，也有了 0 和 1。可是一个开关只听一个信号的。电脑要做的是判断：两个条件都满足才行，或者满足一个就行。</p>
+    <a href="02-gate.html">与非门</a>
+  </div></nav>
+
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/ui/schematic.js"></script>
+  <script src="../js/pages/01-switch.js"></script>
+</body>
+</html>

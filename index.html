@@ -1,935 +1,140 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>笔记本电脑是如何运行的？— 从第一性原理出发的交互动画指南</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>电脑到底怎么工作</title>
+  <meta name="description" content="一台能在网页里真正运行的小电脑。敲一个键，从屏幕上的字一层层拆到一个晶体管，再用十章把它从开关造回来。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-  <div class="scroll-progress" id="scrollProgress"></div>
-
-  <!-- Sticky Top Navigation -->
-  <header class="top-nav">
-    <div class="top-nav-inner">
-      <a href="#hero" class="brand">
-        <span class="brand-chip">0/1</span>
-        <span>笔记本第一性原理实验室</span>
-      </a>
-      <nav class="nav-pills" id="topNavPills">
-        <a class="nav-pill active" href="#hero">透视整机</a>
-        <span class="nav-divider"></span>
-        <a class="nav-pill" href="#ch1">01 晶体管</a>
-        <a class="nav-pill" href="#ch2">02 CPU周期</a>
-        <a class="nav-pill" href="#ch3">03 存储金字塔</a>
-        <a class="nav-pill" href="#ch4">04 GPU散热</a>
-        <span class="nav-divider"></span>
-        <a class="nav-pill os-pill" href="#ch5">05 开机链</a>
-        <a class="nav-pill os-pill" href="#ch6">06 进程调度</a>
-        <a class="nav-pill os-pill" href="#ch7">07 虚拟内存</a>
-        <a class="nav-pill os-pill" href="#ch8">08 中断文件</a>
-        <span class="nav-divider"></span>
-        <a class="nav-pill finale-pill" href="#finale">终章 全链路</a>
-      </nav>
+  <header class="machine hero">
+    <h1 class="sr">电脑到底怎么工作</h1>
+    <div id="stage"></div>
+    <div class="wrap controls">
+      <p class="prompt" id="prompt">敲一个键试试。</p>
+      <div class="controls" id="controls"></div>
     </div>
+    <noscript><p class="wrap prompt">这台小电脑要靠 JavaScript 运行，请打开它再试。</p></noscript>
   </header>
 
-  <main class="container">
-    <!-- ====================================================================
-         HERO: Interactive X-Ray Laptop Anatomy
-         ==================================================================== -->
-    <section class="hero" id="hero">
-      <div class="hero-header">
-        <div class="eyebrow">
-          <span class="pulse-dot"></span>
-          <span>FIRST PRINCIPLES · 硬件物理 + 操作系统双重视角</span>
-        </div>
-        <h1>一台笔记本电脑，到底是如何“活”起来的？</h1>
-        <p class="hero-lead">
-          不要死记硬背术语。我们从一块硅片上的<strong>电压开关</strong>出发，一步步向上推演——看硬件如何把电流变成算术与画面，再看操作系统如何在冰冷芯片之上施展魔法，支撑起你每天使用的浏览器、音乐与桌面。
-        </p>
-        <div class="hero-badges">
-          <span class="badge-chip"><span class="badge-dot" style="background:var(--amber)"></span>电压 / 时钟 / 物理层</span>
-          <span class="badge-chip"><span class="badge-dot" style="background:var(--cyan)"></span>逻辑 / 总线 / 数据流</span>
-          <span class="badge-chip"><span class="badge-dot" style="background:var(--emerald)"></span>操作系统内核 / 秩序层</span>
-          <span class="badge-chip"><span class="badge-dot" style="background:var(--violet)"></span>应用程序 / 交互层</span>
-        </div>
-      </div>
-
-      <!-- Interactive X-Ray Laptop Stage -->
-      <div class="laptop-stage-card">
-        <div class="stage-toolbar">
-          <div class="stage-title-group">
-            <span class="stage-label">交互透视台：拆开你眼前的笔记本电脑</span>
-            <span class="stage-hint">点击或悬停机箱内部任意部件查看原理</span>
-          </div>
-          <div class="segmented-control" id="laptopModeControl">
-            <button class="seg-btn" data-mode="exterior">外观模式</button>
-            <button class="seg-btn active" data-mode="xray">X光主板透视</button>
-            <button class="seg-btn" data-mode="flow">实时数据流</button>
-          </div>
-        </div>
-
-        <div class="laptop-grid">
-          <div class="laptop-canvas-wrap">
-            <canvas id="heroLaptopCanvas" width="720" height="410"></canvas>
-            <div class="xray-slider-bar">
-              <span>外壳</span>
-              <input type="range" id="xraySlider" min="0" max="100" value="88" style="flex:1" />
-              <span>主板透视深度 <strong class="mono text-cyan" id="xrayPct">88%</strong></span>
-            </div>
-          </div>
-
-          <div class="laptop-inspector" id="laptopInspector">
-            <div>
-              <span class="inspector-part-badge" id="partBadge">CORE · SILICON</span>
-              <h2 class="inspector-title" id="partTitle">CPU / SoC 处理器芯片</h2>
-              <div class="inspector-subtitle" id="partSubtitle">笔记本的“计算引擎”——每秒执行数十亿条指令</div>
-              <p class="inspector-desc" id="partDesc">
-                把几百亿个纳米级电子开关（晶体管）蚀刻在一块指甲盖大小的硅片上。它不做“思考”，只按固定时钟节奏疯狂地做一件事：取指令、译码、做加减逻辑运算与搬运数据。
-              </p>
-              <div class="inspector-specs" id="partSpecs">
-                <div class="spec-box">
-                  <span class="spec-label">时钟心跳</span>
-                  <span class="spec-val">3.5 ~ 5.0 GHz</span>
-                </div>
-                <div class="spec-box">
-                  <span class="spec-label">晶体管规模</span>
-                  <span class="spec-val">~200亿 ~ 1000亿</span>
-                </div>
-                <div class="spec-box">
-                  <span class="spec-label">核心职责</span>
-                  <span class="spec-val">指令执行与控制</span>
-                </div>
-                <div class="spec-box">
-                  <span class="spec-label">对应章节</span>
-                  <span class="spec-val">第 1、2 课</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="part-quick-list" id="partQuickList">
-              <!-- Populated by hero-laptop.js -->
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- NEW: Whole-Laptop System Architecture Live Scenario Theater -->
-      <div class="sim-card" style="margin-top:1.5rem;" id="archTheaterCard">
-        <div class="sim-header">
-          <div class="sim-title">🏗️ 全景架构剧场：一台现代笔记本电脑各子系统是如何联动运转的？</div>
-          <div class="sim-controls">
-            <span style="font-size:0.78rem; color:var(--text-secondary)">点击不同真实使用场景，观察整机硬件总线、DMA 与芯片协同动画！</span>
-          </div>
-        </div>
-        <div class="sim-body">
-          <div class="scenario-bar" id="archScenarioBar">
-            <button class="scenario-btn active" data-arch-scene="video">🎬 场景1：播放 4K 视频（硬解 + DMA 零卡顿）</button>
-            <button class="scenario-btn" data-arch-scene="web">🌐 场景2：打开网页（Wi-Fi → 内核协议栈 → 渲染）</button>
-            <button class="scenario-btn" data-arch-scene="game">🎮 场景3：大型 3D 游戏（CPU 逻辑 + GPU 满载 + 散热起飞）</button>
-            <button class="scenario-btn" data-arch-scene="save">💾 场景4：保存大文件（系统调用 → 页缓存 → NVMe 刷盘）</button>
-          </div>
-          <canvas id="wholeArchCanvas" class="sim-canvas" width="1120" height="430"></canvas>
-          <div class="narration-box" id="archNarration">
-            <span id="archNarrationText">正在演示：4K 视频流经 PCIe DMA 直接从 NVMe SSD 灌入统一内存，由专用硬件视频解码器与 GPU 渲染到显存，再经 eDP 排线以 60Hz 点亮屏幕——CPU 几乎无需搬运像素，因此极其省电！</span>
-            <span class="mono text-amber" id="archMetrics">总线负载: 14.2 GB/s · CPU 12% · GPU 28%</span>
-          </div>
-        </div>
-      </div>
+  <main>
+    <section class="wrap lede">
+      <p class="say">上面这台小电脑是真的在运行。它有处理器、64 KB 内存和一个很小的操作系统，同时跑着两个程序：一个收你打的字，一个让小球来回跳。屏幕上每个黄点，都是它自己执行指令点亮的。</p>
+      <p class="count" aria-live="polite"><span id="count-who">从你按下 K，到它亮起来，处理器要执行</span><b id="count">几百</b>条指令。往下，一层一层拆开看。</p>
     </section>
 
-    <!-- ====================================================================
-         PART I: HARDWARE PERSPECTIVE
-         ==================================================================== -->
-    <div class="part-banner hardware">
-      <div>
-        <span class="part-tag">PART I · HARDWARE FIRST PRINCIPLES</span>
-        <h2>上篇：硬件视角 — 从“电流开关”到“计算机器”</h2>
-        <p>
-          如果我们把笔记本拆到只剩物理学，里面没有“文字”、没有“视频”，甚至没有“数字”。只有高电压与低电压。让我们从最底层的物理现象出发，看人类是如何一层层搭积木，造出一台会算术、会记事、会画画的机器。
-        </p>
-      </div>
-      <div class="part-ladder">
-        <span class="text-amber">L0 电压与电子 → 晶体管开关</span>
-        <span class="text-cyan">L1 逻辑门 → 加法器与电路</span>
-        <span class="text-cyan">L2 时钟 + CPU → 指令周期</span>
-        <span class="text-emerald">L3 缓存 / 内存 / SSD → 存储分层</span>
-        <span class="text-violet">L4 总线 / GPU / 供电 → 整机协同</span>
-      </div>
+    <div class="descent" id="descent">
+      <svg class="beams" id="beams" aria-hidden="true"></svg>
+
+      <section class="floor wrap" id="f-pixel">
+        <div class="say">
+          <h2>一个字，64 个点</h2>
+          <p>把 <span class="mono" data-char>K</span> 放大，是 8 行 8 列的格子。亮是 1，灭是 0。一行 8 格，正好是内存里的一个字节。</p>
+          <p>屏幕只是照着内存显示：那 8 个字节写成什么样，这个字就长什么样。</p>
+          <p>点一行，看它是怎么亮的。</p>
+          <p class="real">你的屏幕也是这样，只是一个点要用 3 个字节以上，分别记红、绿、蓝有多亮。</p>
+        </div>
+        <div class="panel"><div class="pixels" id="pixels"></div></div>
+      </section>
+
+      <section class="floor wrap" id="f-stream">
+        <div class="say">
+          <h2>一长串指令</h2>
+          <p>你选的那一行，是第 <span class="mono" id="stream-no">…</span> 条指令算出地址、下一条写进内存的。</p>
+          <p>前面那些也不是白跑：处理器得先放下手里的程序，收下你的按键，等轮到记事程序，再把字形一行行抄到屏幕上。</p>
+          <p><i class="key own-K" aria-hidden="true"></i>实心的是操作系统的内核在干活，<i class="key own-B" aria-hidden="true"></i>斜纹是小球程序，黄线是像素亮起来的那 8 下。拖动它，随便挑一条看。</p>
+        </div>
+        <div class="panel">
+          <div class="scrub" id="scrub"></div>
+          <div class="episodes" id="episodes"></div>
+          <div class="listing" id="listing"></div>
+          <div class="stepper" id="stepper"></div>
+        </div>
+      </section>
+
+      <section class="floor wrap" id="f-instr">
+        <div class="say">
+          <h2>一条指令，16 位</h2>
+          <p>指令本身也是数。处理器按固定的位置把它切成几段：要做什么、数从哪里取、结果放到哪里。</p>
+          <p>r0 到 r7 是处理器手边的 8 个寄存器，每个存一个 16 位的数。下面是执行这条指令前后它们的样子。</p>
+          <p class="real">真实处理器的指令也一样。在 ARM 上，“w0 = w0 + w1” 是 0x0B010000 这个数。</p>
+        </div>
+        <div class="panel">
+          <dl class="fields" id="fields"></dl>
+          <p class="meaning" id="meaning"></p>
+          <div class="regs" id="regs"></div>
+        </div>
+      </section>
+
+      <section class="floor wrap" id="f-adder">
+        <div class="say">
+          <h2>几乎每条都要做加法</h2>
+          <p id="adder-why"></p>
+          <p>16 位的加法器，是 16 个一样的小电路排成一排，把进位从右往左传。黄色是 1。</p>
+          <p>点一列，看这一位是怎么加的。</p>
+        </div>
+        <div class="panel"><div class="sum" id="sum"></div><p class="meaning" id="sum-text"></p></div>
+      </section>
+
+      <section class="floor wrap" id="f-cell">
+        <div class="say">
+          <h2>一位加法，9 个门</h2>
+          <p id="cell-text"></p>
+          <p>里面是 9 个一模一样的零件，叫与非门。门是黄的，说明它此刻输出 1。</p>
+          <p>点一个门。</p>
+        </div>
+        <div class="panel"><svg id="cell" role="group" aria-label="全加器电路图"></svg></div>
+      </section>
+
+      <section class="floor wrap" id="f-nand">
+        <div class="say">
+          <h2>一个门，4 个开关</h2>
+          <p>与非门只有一条规矩：两个输入都是 1，输出才是 0；其他情况都输出 1。</p>
+          <p id="nand-text"></p>
+          <p>带小圆圈的开关脾气相反，给 0 才接通。点一个开关，到最底下去。</p>
+        </div>
+        <div class="panel"><svg id="nand" role="group" aria-label="与非门的四个晶体管"></svg></div>
+      </section>
+
+      <section class="floor last" aria-hidden="true"></section>
     </div>
 
-    <!-- CHAPTER 1: Electricity -> Transistor -> Logic Gates -> Binary Adder -->
-    <section class="chapter" id="ch1">
-      <div class="chapter-header">
-        <span class="chapter-num">CHAPTER 01 · 物理基石</span>
-        <h3>一切始于开关：电流、晶体管与二进制算术</h3>
-      </div>
-
-      <div class="first-principle-box">
-        <span class="fp-icon">⚡</span>
-        <div class="fp-content">
-          <strong>第一性原理：为什么电脑用二进制（0 和 1），而不是十进制？</strong>
-          <p>
-            电路里的电压会受温度和电磁干扰而抖动。如果用 0V、0.1V、0.2V…1.0V 表示 0~9，稍微干扰一下就会认错数字；而只区分<strong>“没电 (0V = 0)”</strong>和<strong>“有电 (~1V = 1)”</strong>，容错率极高，且只需一个微型电子开关——<strong>晶体管 (Transistor)</strong> 就能完美控制！
-          </p>
+    <section class="bottom" id="bottom">
+      <div class="wrap">
+        <div class="say">
+          <h2 id="bottom-state">通</h2>
+          <p id="bottom-text"></p>
+          <p>到底了。处理器就是用它搭起来的，没有更小的零件。刚才那一次按键，光是做加法，就让加法器里的门翻转了 <b class="mono" id="flips">…</b> 次。</p>
+          <p>一颗 Apple M4 芯片里有 280 亿个这样的开关，两个之间只隔大约 48 纳米：一根头发丝的宽度，能并排放下一千多个。</p>
+          <button class="btn" type="button" id="bottom-flip">拨一下它的控制端</button>
         </div>
-      </div>
-
-      <div class="sim-split">
-        <!-- Sim 1A: MOSFET Transistor -->
-        <div class="sim-card">
-          <div class="sim-header">
-            <div class="sim-title">🔬 实验 1A：MOSFET 晶体管电子开关</div>
-            <div class="sim-controls">
-              <button class="btn btn-amber btn-sm" id="btnToggleGate">栅极通电 (1V → ON)</button>
-            </div>
-          </div>
-          <div class="sim-body">
-            <canvas id="transistorCanvas" class="sim-canvas" width="520" height="250"></canvas>
-            <p style="font-size:0.86rem; color:var(--text-secondary); margin:0.85rem 0 0;">
-              <strong>试试点击上方按钮：</strong>给中间的<span class="text-amber">栅极 (Gate)</span> 加上电压后，电场在硅基底中拉出一条导电沟道，电子瞬间从源极流向漏极，输出端导通。笔记本 CPU 里就是靠<strong>几百亿个</strong>这样没有机械磨损的纯电开关，每秒开关几十亿次！
-            </p>
-          </div>
-        </div>
-
-        <!-- Sim 1B: 4-Bit Binary Adder -->
-        <div class="sim-card">
-          <div class="sim-header">
-            <div class="sim-title">➕ 实验 1B：用逻辑门搭出 4 位二进制加法器</div>
-            <div class="sim-controls">
-              <button class="btn btn-sm" id="btnRandomAdd">随机算式</button>
-            </div>
-          </div>
-          <div class="sim-body">
-            <div class="bit-row">
-              <span style="font-size:0.82rem; color:var(--text-secondary)">输入 A (8·4·2·1)</span>
-              <div class="bit-switches" id="adderBitsA"></div>
-              <span class="bit-result" id="adderValA">= 5</span>
-            </div>
-            <div class="bit-row">
-              <span style="font-size:0.82rem; color:var(--text-secondary)">输入 B (8·4·2·1)</span>
-              <div class="bit-switches" id="adderBitsB"></div>
-              <span class="bit-result" id="adderValB">= 3</span>
-            </div>
-            <canvas id="adderCanvas" class="sim-canvas" width="520" height="150"></canvas>
-            <div class="adder-sum-banner">
-              <span>电路输出 (XOR 求和 + AND 进位):</span>
-              <strong id="adderResultText" class="text-emerald">01000₂ = 8₁₀</strong>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <details class="deep-dive">
-        <summary>深入一步：既然加法器只是死电路，那“文字、图片、音乐”怎么存在电脑里？</summary>
-        <div class="deep-dive-body">
-          一切都是<strong>编码约定</strong>！同一串 8 位电压信号 <code class="mono text-cyan">01000001</code>（十进制 65）：
-          如果程序把它当整数看，它就是数字 <strong>65</strong>；按 ASCII 字符表解读，它就是大写字母 <strong>'A'</strong>；放进屏幕显存里，它可能代表某个像素的红色亮度；放进 CPU 指令寄存器里，它是一条机器指令。硬件不关心语义，只忠实搬运和运算 0 与 1。
-        </div>
-      </details>
-    </section>
-
-    <!-- CHAPTER 2: Clock + Fetch-Decode-Execute CPU -->
-    <section class="chapter" id="ch2">
-      <div class="chapter-header">
-        <span class="chapter-num">CHAPTER 02 · 计算核心</span>
-        <h3>给电路装上“心跳”：时钟、指令周期与 CPU 内部</h3>
-      </div>
-
-      <div class="first-principle-box">
-        <span class="fp-icon">⏱️</span>
-        <div class="fp-content">
-          <strong>第一性原理：加法器只能算加法，如何让同一块芯片既能聊微信又能剪视频？</strong>
-          <p>
-            冯·诺依曼给出了天才设计：<strong>存储程序架构</strong>——把“下一步要做什么”也编码成 0/1 指令存进内存。CPU 只需配上一个精准节拍器（<strong>时钟 Clock</strong>），每一拍机械重复三步：<strong>取指 (Fetch) → 译码 (Decode) → 执行 (Execute)</strong>。换一套内存里的指令，同一台笔记本就变成了完全不同的工具！
-          </p>
-        </div>
-      </div>
-
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">🧠 实验 2：可视化迷你 CPU 实时运转模拟器</div>
-          <div class="sim-controls">
-            <div class="segmented-control" id="cpuProgSelect">
-              <button class="seg-btn active" data-prog="add">程序A：两数相加</button>
-              <button class="seg-btn" data-prog="loop">程序B：循环累加</button>
-            </div>
-            <button class="btn btn-primary btn-sm" id="btnCpuPlay">⏸ 暂停</button>
-            <button class="btn btn-sm" id="btnCpuStep">⏭ 单步拍击</button>
-            <button class="btn btn-sm" id="btnCpuReset">↺ 重置</button>
-            <div class="control-group">
-              <span>时钟频率</span>
-              <input type="range" id="cpuSpeedSlider" min="1" max="5" value="2" style="width:74px" />
-              <span class="mono text-amber" id="cpuHzLabel">1.0 Hz</span>
-            </div>
-          </div>
-        </div>
-        <div class="sim-body">
-          <div class="phase-strip">
-            <div class="phase-box" id="phaseFetch">
-              <span class="p-title text-amber">1. 取指 (Fetch)</span>
-              <span class="p-sub">PC 把地址发给内存，把下一条指令搬回 IR</span>
-            </div>
-            <div class="phase-box" id="phaseDecode">
-              <span class="p-title text-violet">2. 译码 (Decode)</span>
-              <span class="p-sub">控制单元 CU 拆解操作码，接通目标电路开关</span>
-            </div>
-            <div class="phase-box" id="phaseExecute">
-              <span class="p-title text-emerald">3. 执行 (Execute)</span>
-              <span class="p-sub">ALU 算术单元通电运算，结果写回寄存器或内存</span>
-            </div>
-          </div>
-
-          <canvas id="cpuCanvas" class="sim-canvas" width="1120" height="410"></canvas>
-
-          <div class="cpu-log">
-            <span id="cpuStatusText">准备就绪：等待时钟上升沿触发……</span>
-            <span class="mono text-amber" id="cpuCycleCount">Cycle #0</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="concept-grid">
-        <div class="concept-card">
-          <h4>🥁 什么是 4.0 GHz 主频？</h4>
-          <p>上方模拟器的时钟是每秒 1 拍（1 Hz）；而你笔记本里的石英晶振与锁相环每秒能敲击 <strong>40 亿次</strong>（4 GHz）！每一次节拍仅需 0.25 纳秒，光在真空中都只能走 7.5 厘米。</p>
-        </div>
-        <div class="concept-card">
-          <h4>🏭 流水线与多核 (Pipeline &amp; Multi-Core)</h4>
-          <p>现代 CPU 不会等上一条指令完全做完才取下一条，而是像工厂流水线一样同时处理十几条指令的不同阶段；再把 8~16 个这样的核心封装在同一颗芯片里并行干活。</p>
-        </div>
-        <div class="concept-card">
-          <h4>🚌 三大总线 (Bus)</h4>
-          <p>CPU 与内存之间由三束铜线/硅通道相连：<strong>地址总线</strong>（去哪找）、<strong>数据总线</strong>（搬运内容）、<strong>控制总线</strong>（读还是写）。它们共同决定了硬件带宽。</p>
-        </div>
-      </div>
-
-      <!-- NEW: Chapter 2B — 5-Stage CPU Pipeline & Branch Misprediction Animation -->
-      <div class="sim-card" style="margin-top:1.35rem;">
-        <div class="sim-header">
-          <div class="sim-title">🏭 实验 2B：现代 CPU 提速 5 倍的秘密——5 级指令流水线与分支预测</div>
-          <div class="sim-controls">
-            <div class="segmented-control" id="pipeModeControl">
-              <button class="seg-btn" data-pipe-mode="serial">关闭流水线 (串行慢)</button>
-              <button class="seg-btn active" data-pipe-mode="pipeline">开启 5 级流水线 (重叠并发)</button>
-            </div>
-            <button class="btn btn-rose btn-sm" id="btnTriggerMispredict">💥 触发分支预测失败</button>
-            <button class="btn btn-sm" id="btnPipeStep">⏭ 下一时钟拍</button>
-            <button class="btn btn-primary btn-sm" id="btnPipePlay">⏸ 暂停</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <canvas id="pipelineCanvas" class="sim-canvas" width="1120" height="290"></canvas>
-          <div class="narration-box" id="pipeNarration">
-            <span id="pipeNarrationText">观察 5 个硬件工位：取指(IF) → 译码(ID) → 执行(EX) → 访存(MEM) → 写回(WB)。开启流水线后，同一拍内有 5 条不同指令在芯片内并行推进，就像汽车装配线！</span>
-            <span class="mono text-cyan" id="pipeStats">周期: 0 · 已完成指令: 0 · IPC: 0.00</span>
-          </div>
-        </div>
+        <svg id="switch" role="img" aria-label="一个晶体管，画成开关"></svg>
       </div>
     </section>
 
-    <!-- CHAPTER 3: Memory Hierarchy -->
-    <section class="chapter" id="ch3">
-      <div class="chapter-header">
-        <span class="chapter-num">CHAPTER 03 · 记忆阶梯</span>
-        <h3>速度与容量的永恒博弈：寄存器、缓存、内存与 SSD</h3>
-      </div>
-
-      <div class="first-principle-box">
-        <span class="fp-icon">🏔️</span>
-        <div class="fp-content">
-          <strong>第一性原理：为什么笔记本不能只有一块“又大又快还断电不丢”的存储器？</strong>
-          <p>
-            受限于物理学与成本！速度追得上 CPU 的 <strong>SRAM（缓存）</strong> 每存 1 bit 需要 6 个晶体管，极其昂贵且占芯片面积；便宜大容量的 <strong>DRAM（内存）</strong> 用电容存电，稍慢且断电清空；能长久保存的 <strong>NAND Flash（SSD）</strong> 读写比 CPU 慢上<strong>十万倍</strong>。于是工程师发明了<strong>存储金字塔</strong>：把最常用的数据贴身放在最快的顶层！
-          </p>
-        </div>
-      </div>
-
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">⚡ 实验 3：缓存命中 / 未命中与断电记忆实验</div>
-          <div class="sim-controls">
-            <span style="font-size:0.8rem; color:var(--text-secondary)">让 CPU 读取数据块：</span>
-            <button class="btn btn-sm" data-mem-req="A">读 [A]</button>
-            <button class="btn btn-sm" data-mem-req="B">读 [B]</button>
-            <button class="btn btn-sm" data-mem-req="C">读 [C]</button>
-            <button class="btn btn-sm" data-mem-req="D">读 [D]</button>
-            <button class="btn btn-sm" data-mem-req="E">读 [E]</button>
-            <button class="btn btn-sm" data-mem-req="F">读 [F]</button>
-            <button class="btn btn-rose btn-sm" id="btnPowerToggle">🔌 模拟断电测试</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <div class="mem-tiers" id="memTiersContainer">
-            <div class="mem-tier-card" id="tierReg">
-              <div class="tier-head">
-                <span class="tier-name text-amber">1. CPU 寄存器</span>
-                <span class="tier-speed text-amber">~0.3 ns</span>
-              </div>
-              <div class="tier-meta">容量：几百字节 · 易失性</div>
-              <div class="mem-slots" id="slotsReg"></div>
-            </div>
-            <div class="mem-tier-card" id="tierCache">
-              <div class="tier-head">
-                <span class="tier-name text-cyan">2. L1/L2 缓存 (SRAM)</span>
-                <span class="tier-speed text-cyan">~1–4 ns</span>
-              </div>
-              <div class="tier-meta">容量：几 MB · 易失性</div>
-              <div class="mem-slots" id="slotsCache"></div>
-            </div>
-            <div class="mem-tier-card" id="tierRam">
-              <div class="tier-head">
-                <span class="tier-name text-emerald">3. 主内存 (DRAM)</span>
-                <span class="tier-speed text-emerald">~60 ns</span>
-              </div>
-              <div class="tier-meta">容量：16–64 GB · 易失性</div>
-              <div class="mem-slots" id="slotsRam"></div>
-            </div>
-            <div class="mem-tier-card" id="tierSsd">
-              <div class="tier-head">
-                <span class="tier-name text-violet">4. NVMe 固态硬盘</span>
-                <span class="tier-speed text-violet">~50,000 ns</span>
-              </div>
-              <div class="tier-meta">容量：512GB–4TB · 非易失性</div>
-              <div class="mem-slots" id="slotsSsd"></div>
-            </div>
-          </div>
-
-          <canvas id="memFlowCanvas" class="sim-canvas" width="1120" height="120"></canvas>
-
-          <div class="cpu-log" style="margin-top:0.8rem">
-            <span id="memStatusLog">提示：尝试连续两次点击 [E] 或 [F]，观察第一次 Miss（冷启动加载）和第二次 Hit（瞬间命中）的巨大耗时差！再点“模拟断电”看看谁的数据留了下来。</span>
-            <span class="mono" id="memHitStats">命中率: 0% (0/0)</span>
-          </div>
-
-          <!-- Human Time Scale Comparison -->
-          <div class="human-scale-bars">
-            <div style="font-size:0.84rem; font-weight:700; margin-bottom:0.2rem;">⏳ 人类时间尺度直观对比（假设 CPU 算 1 步 = 1 秒钟）</div>
-            <div class="scale-row">
-              <span class="text-amber">CPU 寄存器</span>
-              <div class="scale-track"><div class="scale-fill" style="width:1.5%; background:var(--amber)"></div></div>
-              <span class="mono">1 秒 (伸手拿笔)</span>
-            </div>
-            <div class="scale-row">
-              <span class="text-cyan">L1 / L2 缓存</span>
-              <div class="scale-track"><div class="scale-fill" style="width:6%; background:var(--cyan)"></div></div>
-              <span class="mono">4 ~ 14 秒 (桌面拿书)</span>
-            </div>
-            <div class="scale-row">
-              <span class="text-emerald">RAM 内存条</span>
-              <div class="scale-track"><div class="scale-fill" style="width:28%; background:var(--emerald)"></div></div>
-              <span class="mono">~3 分钟 (去隔壁房间)</span>
-            </div>
-            <div class="scale-row">
-              <span class="text-violet">NVMe SSD</span>
-              <div class="scale-track"><div class="scale-fill" style="width:100%; background:var(--violet)"></div></div>
-              <span class="mono">~2 天 (坐火车去外省!)</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- NEW: Chapter 3B — Cache Line (64B) & Spatial Locality Animation -->
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">📦 实验 3B：缓存行 (Cache Line 64B) 动画——为什么连续读数组比随机读快 10 倍？</div>
-          <div class="sim-controls">
-            <button class="btn btn-emerald btn-sm" id="btnCacheSeq">▶ 顺序访问数组 (顺风车满载命中!)</button>
-            <button class="btn btn-rose btn-sm" id="btnCacheRand">▶ 随机跳跃访问 (疯狂 Cache Miss!)</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <canvas id="cacheLineCanvas" class="sim-canvas" width="1120" height="245"></canvas>
-          <div class="narration-box" id="cacheLineNarration">
-            <span id="cacheLineText">第一性原理细节：CPU 从内存读数据时，绝不只拿 1 个字节，而是一次“批发”相邻的 <strong>64 字节（一整条 Cache Line）</strong>！点击上方按钮对比顺序读与随机跳读的天壤之别。</span>
-            <span class="mono text-emerald" id="cacheLineStats">总耗时: 0 ns · 命中: 0 / 0</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 4: GPU Parallelism, Power & Thermal -->
-    <section class="chapter" id="ch4">
-      <div class="chapter-header">
-        <span class="chapter-num">CHAPTER 04 · 整机协同</span>
-        <h3>笔记本的肌肉、血脉与呼吸：GPU 并行渲染、供电与散热</h3>
-      </div>
-
-      <div class="first-principle-box">
-        <span class="fp-icon">🎨</span>
-        <div class="fp-content">
-          <strong>第一性原理：CPU 已经那么快了，为什么笔记本还需要独立的 GPU 图形核心？</strong>
-          <p>
-            一块 2K 笔记本屏幕有近 <strong>400 万个像素</strong>，每秒要重画 60~120 遍！每个像素的计算都很简单（算光照和 RGB 颜色），彼此独立。<strong>CPU 像 8 位全能博士</strong>，擅长复杂逻辑判断；<strong>GPU 像 4000 名流水线画师</strong>，单个不如博士聪明，但一声令下同时涂色，画面瞬间诞生！
-          </p>
-        </div>
-      </div>
-
-      <div class="sim-split-wide">
-        <!-- Sim 4A: CPU vs GPU Render Race -->
-        <div class="sim-card">
-          <div class="sim-header">
-            <div class="sim-title">🏁 实验 4A：CPU 串行精算 vs GPU 大规模并行渲染</div>
-            <div class="sim-controls">
-              <button class="btn btn-primary btn-sm" id="btnStartGpuRace">▶ 开始渲染一帧画面</button>
-            </div>
-          </div>
-          <div class="sim-body">
-            <canvas id="gpuRaceCanvas" class="sim-canvas" width="640" height="280"></canvas>
-            <p style="font-size:0.84rem; color:var(--text-secondary); margin:0.75rem 0 0;">
-              同样绘制 400 个像素块：左侧 <strong>CPU（4 核心）</strong> 逐块推进；右侧 <strong>GPU（并行阵列）</strong> 一次铺开整排同时计算，这就是为什么游戏、视频剪辑和 AI 大模型都极度依赖 GPU。
-            </p>
-          </div>
-        </div>
-
-        <!-- Sim 4B: Laptop Power & Thermal -->
-        <div class="sim-card">
-          <div class="sim-header">
-            <div class="sim-title">🔋 实验 4B：供电降压与散热风道</div>
-            <div class="sim-controls">
-              <div class="control-group">
-                <span>负载</span>
-                <input type="range" id="thermalLoadSlider" min="10" max="100" value="35" style="width:76px" />
-                <span class="mono text-rose" id="thermalLoadVal">35%</span>
-              </div>
-            </div>
-          </div>
-          <div class="sim-body">
-            <canvas id="thermalCanvas" class="sim-canvas" width="420" height="280"></canvas>
-            <p style="font-size:0.84rem; color:var(--text-secondary); margin:0.75rem 0 0;">
-              拖动负载滑块！电池输出的 <strong>11.4V</strong> 必须经 <strong>PMIC 电源芯片</strong> 精密降压到 <strong>~0.9V</strong> 给 CPU；开关翻转产生的焦耳热通过铜质热管传导至鳍片，风扇加速排风——这就是你跑大程序时笔记本“起飞”的物理原因。
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- NEW: Chapter 4C — DMA Direct Memory Access Engine Animation -->
-      <div class="sim-card" style="margin-top:1.35rem;">
-        <div class="sim-header">
-          <div class="sim-title">🚚 实验 4C：架构核心秘诀——DMA 直接内存访问（为什么传大文件不卡死 CPU？）</div>
-          <div class="sim-controls">
-            <div class="segmented-control" id="dmaModeControl">
-              <button class="seg-btn" data-dma-mode="pio">传统 PIO（CPU 亲自搬砖，卡死!）</button>
-              <button class="seg-btn active" data-dma-mode="dma">现代 DMA 引擎（专职快递员直达 RAM）</button>
-            </div>
-            <button class="btn btn-primary btn-sm" id="btnStartDma">▶ 从 SSD 读取 512MB 视频</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <canvas id="dmaCanvas" class="sim-canvas" width="1120" height="250"></canvas>
-          <div class="narration-box" id="dmaNarration">
-            <span id="dmaText">现代笔记本架构里，CPU 只给 <strong>DMA 控制器</strong> 写一张快递单（源地址、目标内存地址、长度），随后立刻回去继续流畅渲染桌面；DMA 走 PCIe 专线直接把数据灌入 RAM，送完敲响中断通知 CPU！</span>
-            <span class="mono text-cyan" id="dmaMetrics">CPU 算力释放: 96%</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         PART II: OPERATING SYSTEM PERSPECTIVE
-         ==================================================================== -->
-    <div class="part-banner os">
-      <div>
-        <span class="part-tag">PART II · OPERATING SYSTEM MAGIC</span>
-        <h2>下篇：操作系统视角 — 从“裸机硅片”到“丝滑秩序”</h2>
-        <p>
-          如果只有硬件，这台笔记本其实非常“原始”：每颗核心一次只能死板地跑一条代码流，内存没有门牌保护，程序必须自己发电压操控硬盘和屏幕。<strong>操作系统（macOS / Windows / Linux）</strong>本质上是一个永远驻留在最高特权级的“超级管家”，它创造出三大伟大幻觉：<strong>多任务并发、独占大内存、以及整洁的文件与窗口</strong>。
-        </p>
-      </div>
-      <div class="part-ladder">
-        <span class="text-amber">开机启动链：固件 → 引导 → 内核接管</span>
-        <span class="text-emerald">虚拟化 CPU：时间片轮转 + 上下文切换</span>
-        <span class="text-cyan">虚拟化内存：MMU 页表 + 隔离保护</span>
-        <span class="text-violet">抽象硬件 I/O：中断 + 驱动 + 文件系统</span>
-      </div>
-    </div>
-
-    <!-- CHAPTER 5: Boot Sequence -->
-    <section class="chapter os-theme" id="ch5">
-      <div class="chapter-header">
-        <span class="chapter-num">CHAPTER 05 · 唤醒时刻</span>
-        <h3>从一片漆黑到桌面亮起：笔记本的开机启动链</h3>
-      </div>
-
-      <div class="first-principle-box">
-        <span class="fp-icon">🥾</span>
-        <div class="fp-content">
-          <strong>第一性原理：“鸡生蛋”悖论——刚通电时内存是空的，CPU 怎么加载操作系统？</strong>
-          <p>
-            操作系统存在 SSD 硬盘里，但 CPU 只能直接执行内存里的指令；而刚通电时内存一片空白！硬件工程师的解法叫 <strong>Bootstrap（引导启动）</strong>：在主板上焊一颗断电不丢的只读小芯片（<strong>UEFI / BIOS ROM</strong>），CPU 复位后的第一拍硬件强行跳转到这颗芯片，再一级级“接力棒”把庞大的操作系统搬进内存！
-          </p>
-        </div>
-      </div>
-
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">⏻ 实验 5：按下电源键！实时观察 5 级启动接力</div>
-          <div class="sim-controls">
-            <button class="btn btn-emerald btn-sm" id="btnBootAuto">⏻ 一键冷启动演练</button>
-            <button class="btn btn-sm" id="btnBootReset">关闭电源</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <div class="boot-layout">
-            <div class="boot-steps-list" id="bootStepsList">
-              <!-- Populated & updated by sim-os.js -->
-            </div>
-
-            <div class="boot-screen-mockup" id="bootScreenMockup">
-              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:0.55rem; margin-bottom:0.75rem;">
-                <span class="mono" style="font-size:0.74rem; color:var(--text-muted)">LAPTOP DISPLAY · LIVE</span>
-                <span class="mono" id="bootStageTag" style="font-size:0.72rem; color:var(--text-muted)">POWER OFF</span>
-              </div>
-              <div class="boot-screen-content" id="bootScreenContent"></div>
-              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:1rem; padding-top:0.75rem; border-top:1px solid #1e293b;">
-                <span style="font-size:0.78rem; color:var(--text-secondary)" id="bootHardwareFlow">点击右侧绿色电源键或任意步骤查看细节</span>
-                <button class="power-btn-big" id="btnPowerBig" title="按下电源键">⏻</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 6: Processes, Threads & CPU Scheduler -->
-    <section class="chapter os-theme" id="ch6">
-      <div class="chapter-header">
-        <span class="chapter-num">CHAPTER 06 · 时间的魔法</span>
-        <h3>一心多用的幻觉：进程、时间片轮转与上下文切换</h3>
-      </div>
-
-      <div class="first-principle-box">
-        <span class="fp-icon">🎭</span>
-        <div class="fp-content">
-          <strong>第一性原理：你的笔记本可能只有 4~8 个核心，为什么能同时开着 200 个程序都不卡？</strong>
-          <p>
-            因为操作系统是一个<strong>极速杂耍大师</strong>！硬件定时器每隔几毫秒发出一次中断，内核立刻暂停当前程序，把它在 CPU 里的寄存器现场拍照存进 <strong>PCB（进程控制块）</strong>，再把下一个程序的现场恢复进 CPU——这就是<strong>上下文切换 (Context Switch)</strong>。每秒切换上百次，人类眼睛就以为所有程序在同时流畅运行！
-          </p>
-        </div>
-      </div>
-
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">🔄 实验 6：操作系统 CPU 调度器实时透视</div>
-          <div class="sim-controls">
-            <div class="segmented-control" id="schedSpeedMode">
-              <button class="seg-btn active" data-mode="slow">慢动作透视 (看清切换)</button>
-              <button class="seg-btn" data-mode="fast">真实视角 (极速并发!)</button>
-            </div>
-            <div class="control-group">
-              <span>时间片</span>
-              <input type="range" id="quantumSlider" min="2" max="8" value="4" style="width:68px" />
-              <span class="mono text-emerald" id="quantumLabel">4 ms</span>
-            </div>
-            <button class="btn btn-sm" id="btnSchedPause">⏸ 暂停</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <canvas id="schedulerCanvas" class="sim-canvas" width="1120" height="230"></canvas>
-
-          <div class="sched-apps-bar" id="schedAppsBar">
-            <!-- Populated by sim-os.js -->
-          </div>
-
-          <div class="cpu-log" style="margin-top:0.85rem">
-            <span id="schedStatusLog">观察上方时间轴：单颗 CPU 核心正在 4 个程序之间极速切分时间片；试试点击下方任意程序的“模拟 I/O 等待”，看 OS 如何立刻不浪费算力切给别人！</span>
-            <span class="mono text-emerald" id="schedSwitchCount">上下文切换: 0 次</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- NEW: Chapter 6B — Context Switch Micro-Level Register & CR3 Swap Animation -->
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">🔬 实验 6B：放大 1000 倍看“上下文切换”——CPU 寄存器与页表 CR3 如何瞬间换魂？</div>
-          <div class="sim-controls">
-            <button class="btn btn-emerald btn-sm" id="btnTriggerCtxSwitch">⚡ 触发一次完整上下文切换 (音乐 ⇄ 浏览器)</button>
-            <button class="btn btn-sm" id="btnCtxStep">⏭ 单步拆解</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <canvas id="ctxSwitchCanvas" class="sim-canvas" width="1120" height="275"></canvas>
-          <div class="narration-box os-narration">
-            <span id="ctxSwitchText">点击上方按钮，亲眼观察硬件时钟中断到来时：CPU 如何把当前进程的 <strong>RIP(执行位置)、RSP(栈顶)、RAX/RBX、CR3(页表基址)</strong> 打包存进内存 PCB，再把下一个进程的灵魂整体注入 CPU！</span>
-            <span class="mono text-emerald" id="ctxSwitchStage">待机 · 当前运行: 🎵 音乐播放</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 7: Virtual Memory & Protection Rings -->
-    <section class="chapter os-theme" id="ch7">
-      <div class="chapter-header">
-        <span class="chapter-num">CHAPTER 07 · 空间的魔法</span>
-        <h3>每个程序一座“独栋别墅”：虚拟内存、页表与内核特权级</h3>
-      </div>
-
-      <div class="first-principle-box">
-        <span class="fp-icon">🏛️</span>
-        <div class="fp-content">
-          <strong>第一性原理：如果两个程序同时向地址 0x1000 写数据，为什么不会互相覆盖甚至搞崩系统？</strong>
-          <p>
-            因为应用程序看到的根本不是真实物理内存，而是操作系统联合 CPU 里的 <strong>MMU（内存管理单元）</strong> 编织的<strong>虚拟地址</strong>！每个进程都以为自己独占从 0 开始的连续大内存，MMU 在硬件层面查<strong>页表 (Page Table)</strong> 把它悄无声息地翻译到分散的物理 RAM 格子里——如果 RAM 装满了，不常用的页还会被临时挪到 SSD 交换区（Swap）！
-          </p>
-        </div>
-      </div>
-
-      <!-- UPGRADED CHAPTER 7A: Full Bit-Level Multi-Level Page Table + TLB + Page Fault Walker -->
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">🗺️ 实验 7A：彻底看懂多级页表 + TLB 硬件查表全过程（逐比特动画剖析）</div>
-          <div class="sim-controls">
-            <button class="btn btn-emerald btn-sm" id="btnPtPlay">▶ 播放完整查表动画</button>
-            <button class="btn btn-sm" id="btnPtStep">⏭ 单步剖析</button>
-            <button class="btn btn-sm" id="btnPtReset">↺ 重置</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <div class="scenario-bar" id="ptScenarioBar">
-            <button class="scenario-btn os-active" data-pt-scene="walk">🔍 场景1：首次访问 0x241F（TLB 未命中 → 遍历两级页表）</button>
-            <button class="scenario-btn" data-pt-scene="tlbhit">⚡ 场景2：访问同页 0x248A（TLB 快表瞬间命中，跳过内存查表!）</button>
-            <button class="scenario-btn" data-pt-scene="fault">🚨 场景3：访问 0x6104（Valid=0 缺页中断 → DMA 从 SSD Swap 调页）</button>
-            <button class="scenario-btn" data-pt-scene="prot">🛡️ 场景4：越权访问内核页 0xF020（U/S=0 → MMU 硬件拦击 SIGSEGV!）</button>
-          </div>
-
-          <!-- Interactive 16-bit Address Bit Splitter -->
-          <div class="bit-breakdown-bar" id="ptBitBreakdown">
-            <div class="bit-seg" style="border-color:rgba(245,158,11,0.4)">
-              <span class="bit-seg-label">高 4 位：一级页目录索引 (PD Index)</span>
-              <span class="bit-seg-bits text-amber" id="ptBitsPd">0010 (目录 #2)</span>
-              <span class="bit-seg-desc">由 CR3 寄存器定位页目录表，按需创建子页表，省下 99% 内存</span>
-            </div>
-            <div class="bit-seg" style="border-color:rgba(56,189,248,0.4)">
-              <span class="bit-seg-label">中 4 位：二级页表索引 (PT Index)</span>
-              <span class="bit-seg-bits text-cyan" id="ptBitsPt">0100 (页表项 #4)</span>
-              <span class="bit-seg-desc">查出真实物理帧号 PFN，并核验 Valid / R/W / U/S 权限位</span>
-            </div>
-            <div class="bit-seg" style="border-color:rgba(167,139,250,0.4)">
-              <span class="bit-seg-label">低 8 位：页内偏移量 (Page Offset · 原封不动!)</span>
-              <span class="bit-seg-bits text-violet" id="ptBitsOff">0001 1111 (0x1F)</span>
-              <span class="bit-seg-desc">直接与查到的物理帧号 PFN 拼接，得到精确到字节的物理地址</span>
-            </div>
-          </div>
-
-          <div class="step-pills" id="ptStepPills"></div>
-
-          <canvas id="pageTableCanvas" class="sim-canvas" width="1120" height="430"></canvas>
-
-          <div class="narration-box os-narration" id="ptNarrationBox">
-            <span id="ptNarrationText">点击“播放完整查表动画”或“单步剖析”，看 CPU 硬件 MMU 如何拆解一个虚拟地址，从 CR3 出发走完两级页表、校验权限位，并与偏移量拼出最终物理内存地址！</span>
-            <span class="mono text-emerald" id="ptAddrOutput">虚拟 0x241F → 待翻译</span>
-          </div>
-
-          <details class="deep-dive">
-            <summary>为什么笔记本操作系统要用“多级页表（如 4 级页表）”而不是一张大平表？</summary>
-            <div class="deep-dive-body">
-              第一性原理算账：一台 64 位笔记本每个进程拥有高达 256 TB 虚拟地址空间。如果用一张连续平表映射所有 4KB 页，光是<strong>一个进程</strong>的页表就需要消耗几十 GB 内存，开机就爆了！采用<strong>树状多级页表</strong>后，只有程序实际用到的那几个分支才会在内存中分配二级/三级/四级页表，未使用的空白区域在顶层目录标记为 <code class="mono text-rose">Valid=0</code>，一个进程的页表开销瞬间压缩到几百 KB！而为了避免每次访存都要额外查 4 次内存，CPU 芯片内部还内置了极速硬件缓存 <strong>TLB (Translation Lookaside Buffer)</strong>，命中率高达 99% 以上！
-            </div>
-          </details>
-        </div>
-      </div>
-
-      <!-- UPGRADED CHAPTER 7B: Full Ring 3 <-> Ring 0 System Call Hardware & Kernel Anatomy -->
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">🚪 实验 7B：系统调用 (System Call) 全流程动画——App 如何跨越 Ring 3 → Ring 0 护城河？</div>
-          <div class="sim-controls">
-            <button class="btn btn-emerald btn-sm" id="btnSysPlay">▶ 播放完整调用流程</button>
-            <button class="btn btn-sm" id="btnSysStep">⏭ 单步剖析</button>
-            <button class="btn btn-sm" id="btnSysReset">↺ 重置</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <div class="scenario-bar" id="sysScenarioBar">
-            <button class="scenario-btn os-active" data-sys-scene="read">📄 read("笔记.txt")：读硬盘文件的完整 7 步</button>
-            <button class="scenario-btn" data-sys-scene="write">💾 write("保存数据")：写入内核页缓存极速返回</button>
-            <button class="scenario-btn" data-sys-scene="mmap">🧱 mmap(申请内存)：内核分配物理帧并改写页表</button>
-            <button class="scenario-btn" data-sys-scene="illegal">🚫 违规直访硬盘端口：看 CPU 特权环如何当场拦截!</button>
-          </div>
-
-          <div class="step-pills" id="sysStepPills"></div>
-
-          <canvas id="syscallCanvas" class="sim-canvas" width="1120" height="410"></canvas>
-
-          <div class="narration-box os-narration" id="sysNarrationBox">
-            <span id="sysNarrationText">点击“播放完整调用流程”或“单步剖析”，看普通 App 如何把调用号和参数塞进寄存器、执行 SYSCALL 特权陷入指令、切换内核栈、过安检、由驱动调度 DMA 读盘，再安全返回用户态！</span>
-            <span class="mono text-violet" id="sysCplBadge">CPU CPL = Ring 3 (用户态)</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- CHAPTER 8: Interrupts, Drivers & File System -->
-    <section class="chapter os-theme" id="ch8">
-      <div class="chapter-header">
-        <span class="chapter-num">CHAPTER 08 · 硬件与软件的握手</span>
-        <h3>中断、驱动与文件系统：让外设高效对话、让 0/1 变成文件夹</h3>
-      </div>
-
-      <div class="first-principle-box">
-        <span class="fp-icon">🔔</span>
-        <div class="fp-content">
-          <strong>第一性原理：CPU 需要每秒问键盘一百万次“你被按了吗”？硬盘里真的有“文件夹”吗？</strong>
-          <p>
-            如果 CPU 傻傻地反复询问外设（<strong>轮询 Polling</strong>），笔记本电量几十分钟就会耗光！正确解法是<strong>硬件中断 (Interrupt)</strong>：平时 CPU 安心休眠或算别的任务，一旦按键按下，电路发出一道中断脉冲“拍拍 CPU 肩膀”立刻响应。至于<strong>文件系统</strong>，则是操作系统在冰冷的 SSD 连续扇区之上维护的一张“索引目录（Inode）”，把四散的 4KB 数据块拼装成你看到的文件与文件夹！
-          </p>
-        </div>
-      </div>
-
-      <div class="sim-split">
-        <!-- Sim 8A: Polling vs Interrupt -->
-        <div class="sim-card">
-          <div class="sim-header">
-            <div class="sim-title">🔋 实验 8A：轮询忙等 vs 硬件中断省电对比</div>
-            <div class="sim-controls">
-              <div class="segmented-control" id="irqModeControl">
-                <button class="seg-btn" data-mode="polling">轮询模式 (费电)</button>
-                <button class="seg-btn active" data-mode="interrupt">中断模式 (省电)</button>
-              </div>
-              <button class="btn btn-amber btn-sm" id="btnTriggerIrq">⌨️ 模拟按下按键</button>
-            </div>
-          </div>
-          <div class="sim-body">
-            <canvas id="irqCanvas" class="sim-canvas" width="520" height="225"></canvas>
-            <div class="cpu-log" style="margin-top:0.75rem">
-              <span id="irqStatusText">中断模式：CPU 平时处于低功耗 C-State 休眠，只在按键电信号抵达瞬间唤醒处理！</span>
-              <span class="mono text-emerald" id="irqCpuUsage">CPU 占用: 2%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Sim 8B: File System Inode -> SSD Blocks -->
-        <div class="sim-card">
-          <div class="sim-header">
-            <div class="sim-title">📁 实验 8B：文件系统如何把散落 SSD 块变成文件</div>
-            <div class="sim-controls">
-              <span style="font-size:0.78rem; color:var(--text-secondary)">点击文件查看 Inode 块映射</span>
-            </div>
-          </div>
-          <div class="sim-body">
-            <div class="fs-layout">
-              <div style="display:flex; flex-direction:column; gap:0.5rem;" id="fsFileList">
-                <button class="vm-page-btn selected" data-file="a">
-                  <span>📄 /Desktop/笔记.txt</span>
-                  <span class="text-cyan">Inode #104</span>
-                </button>
-                <button class="vm-page-btn" data-file="b">
-                  <span>🖼️ /Photos/旅行.jpg</span>
-                  <span class="text-amber">Inode #219</span>
-                </button>
-                <button class="vm-page-btn" data-file="c">
-                  <span>🎵 /Music/晴天.mp3</span>
-                  <span class="text-violet">Inode #388</span>
-                </button>
-                <div id="fsInodeDetail" style="margin-top:0.4rem; padding:0.7rem; border-radius:8px; background:var(--bg-deep); border:1px solid var(--border-subtle); font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary); line-height:1.6;">
-                  正在加载 Inode 信息…
-                </div>
-              </div>
-              <div>
-                <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:0.45rem;">SSD 物理 4KB 数据块阵列（共 32 块，实际存盘并不连续！）</div>
-                <div class="ssd-blocks-grid" id="ssdBlocksGrid"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- NEW: Chapter 8C — Interrupt Vector Table (IDT) Live Dispatch Animation -->
-      <div class="sim-card" style="margin-top:1.35rem;">
-        <div class="sim-header">
-          <div class="sim-title">⚡ 实验 8C：硬件中断全景机制——APIC 中断控制器与中断向量表 (IDT) 实时分发</div>
-          <div class="sim-controls">
-            <button class="btn btn-sm" data-idt-irq="timer">⏱️ 触发时钟中断 (IRQ 0)</button>
-            <button class="btn btn-sm" data-idt-irq="kbd">⌨️ 触发键盘中断 (IRQ 1)</button>
-            <button class="btn btn-sm" data-idt-irq="nvme">💾 触发 NVMe DMA 完成 (IRQ 14)</button>
-            <button class="btn btn-sm" data-idt-irq="wifi">📶 触发 Wi-Fi 收到数据包 (IRQ 11)</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <canvas id="idtCanvas" class="sim-canvas" width="1120" height="275"></canvas>
-          <div class="narration-box os-narration">
-            <span id="idtText">点击上方任意硬件外设中断按钮！观察物理脉冲如何经 <strong>APIC 中断控制器</strong> 编号为中断向量号，让 CPU 立刻暂停当前任务、压栈保存现场、查 <strong>IDT 中断向量表</strong> 跳转执行对应的内核驱动程序 (ISR)，完事后执行 <code class="mono">IRET</code> 无缝恢复原任务！</span>
-            <span class="mono text-amber" id="idtStatus">当前监听 4 路硬件 IRQ 线路…</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====================================================================
-         PART III: GRAND FINALE — FULL-STACK 1-KEYSTROKE JOURNEY
-         ==================================================================== -->
-    <div class="part-banner finale" id="finale">
-      <div>
-        <span class="part-tag">GRAND FINALE · HARDWARE + OS UNIFIED</span>
-        <h2>终章：全链路合体 — 当你按下键盘上的一个字母，8 毫秒内发生了什么？</h2>
-        <p>
-          现在把前面 8 课全部串起来！当你的手指在笔记本键盘上轻轻敲下一个字母，这个动作将穿越<strong>物理开关 → 硬件中断 → 操作系统内核 → 进程调度 → 虚拟内存 → GPU 渲染 → 显示器发光</strong>的壮丽接力赛。亲自按一个键试试看！
-        </p>
-      </div>
-      <div class="part-ladder">
-        <span class="text-amber">Stage 1–2：键盘矩阵与硬件中断</span>
-        <span class="text-emerald">Stage 3–4：内核驱动与调度唤醒</span>
-        <span class="text-violet">Stage 5–6：用户态程序与 GPU 合成</span>
-        <span class="text-cyan">Stage 7–8：eDP 显示扫描与光子入眼</span>
-      </div>
-    </div>
-
-    <section class="chapter finale-theme">
-      <div class="sim-card">
-        <div class="sim-header">
-          <div class="sim-title">✨ 端到端全栈实时剧场（可直接按你真实键盘的字母键，或点击下方按键！）</div>
-          <div class="sim-controls">
-            <div class="finale-keys" id="finaleKeybar">
-              <button class="keycap" data-key="A">A</button>
-              <button class="keycap" data-key="H">H</button>
-              <button class="keycap" data-key="I">I</button>
-              <button class="keycap" data-key="G">G</button>
-              <button class="keycap" data-key="O">O</button>
-            </div>
-            <button class="btn btn-primary btn-sm" id="btnFinaleReplay">↻ 重播慢动作</button>
-            <button class="btn btn-sm" id="btnFinaleStep">⏭ 下一步</button>
-          </div>
-        </div>
-        <div class="sim-body">
-          <canvas id="finaleCanvas" class="sim-canvas" width="1120" height="320"></canvas>
-          <div class="finale-timeline" id="finaleTimeline">
-            <!-- 8 interactive stage cards populated by sim-finale.js -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive First-Principles Knowledge Check -->
-    <section class="chapter" id="quiz">
-      <div class="chapter-header">
-        <span class="chapter-num">SELF-CHECK · 第一性原理直觉检验</span>
-        <h3>学完测试：你真的看透这台笔记本了吗？</h3>
-      </div>
-
-      <div class="quiz-card" id="quizContainer">
-        <!-- Interactive quiz rendered by sim-finale.js -->
-      </div>
+    <section class="wrap build" id="build">
+      <h2>从这里往回造</h2>
+      <p>下面十章反过来走：手里只有开关，把刚才拆开的东西一层层造回来。每一章都从上一章留下的麻烦开始，做一个能动手的实验，有几章还会量一量你面前这台真电脑。</p>
+      <nav class="toc" id="toc" aria-label="十章目录"></nav>
     </section>
   </main>
 
-  <footer>
-    <div class="container">
-      <p style="margin:0 0 0.4rem; color:var(--text-secondary); font-weight:600;">
-        笔记本电脑第一性原理交互动画实验室
-      </p>
-      <p style="margin:0;">
-        从电子开关到操作系统内核，每一层抽象都在解决上一层的真实物理限制。希望这趟旅程让你从此“看穿”面前的屏幕。
-      </p>
-    </div>
-  </footer>
+  <footer class="foot"><div class="wrap">
+    <span>所有实验都在你的浏览器里运行，不收集也不上传任何数据。</span>
+    <a href="https://github.com/Acow337/learn-computer">源代码</a>
+  </div></footer>
 
-  <!-- Modular scripts (compatible with both http:// and direct file:// opening) -->
-  <script src="js/hero-laptop.js"></script>
-  <script src="js/sim-hardware.js"></script>
-  <script src="js/sim-arch.js"></script>
-  <script src="js/sim-os.js"></script>
-  <script src="js/sim-os-deep.js"></script>
-  <script src="js/sim-finale.js"></script>
+  <script src="js/core/cpu.js"></script>
+  <script src="js/core/asm.js"></script>
+  <script src="js/core/rom.js"></script>
+  <script src="js/core/kernel.js"></script>
+  <script src="js/core/gates.js"></script>
+  <script src="js/core/trace.js"></script>
+  <script src="js/ui/ui.js"></script>
+  <script src="js/ui/stage.js"></script>
+  <script src="js/ui/schematic.js"></script>
+  <script src="js/pages/index.js"></script>
 </body>
 </html>

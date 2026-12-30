@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>缓存 · 电脑到底怎么工作</title>
+  <meta name="description" content="处理器太快，内存太远。同一张表横着加和竖着加能差好几倍，在你自己的电脑上量一量。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body data-chapter="6">
+  <header class="top"><div class="wrap">
+    <a class="home" href="../index.html">电脑到底怎么工作</a>
+    <nav class="tower" aria-label="十章"></nav>
+    <span class="tower-short">第 6 章，共 10 章</span>
+  </div></header>
+
+  <div class="opening"><div class="wrap">
+    <canvas aria-hidden="true"></canvas>
+    <div>
+      <h1 class="sr">第 6 章：缓存</h1>
+      <p class="ask">处理器跳一下不到 0.3 纳秒，去内存拿一个数却要将近 100 纳秒。照这么算，它大部分时间都该在发呆。可它没有，为什么？</p>
+    </div>
+  </div></div>
+
+  <main class="chapter">
+    <section class="wrap">
+      <div class="row">
+        <div class="prose">
+          <h2>先亲手等一等</h2>
+          <p>把时间放慢三千万倍，处理器跳一下就是百分之一秒。现在换你来当处理器：要一个数，看看从不同的地方拿，各要等多久。</p>
+        </div>
+        <p class="note">这几个数是常见电脑的大致水平，每台机器不一样。你这台的，到本章最后可以自己量。</p>
+      </div>
+      <figure class="lab"><div class="fetch" id="fetch"></div></figure>
+    </section>
+
+    <section class="wrap">
+      <div class="prose">
+        <h2>要一个，顺手带回一排</h2>
+        <p>内存最费时间的是找到地方，找到以后多带几个几乎不花力气。所以处理器要一个数，缓存就把紧挨着的一整排都搬回来，放在手边。下一个要的，多半就在里面。</p>
+        <p>下面这张 16 × 16 的表放在内存里，一行接着一行。缓存很小，只放得下 4 排，每排 8 个数；放满了，就扔掉最久没用的那一排。把整张表加一遍，横着走和竖着走，会差多少？</p>
+      </div>
+      <figure class="lab">
+        <div class="controls" id="race-controls"></div>
+        <div class="pair">
+          <div><h3>横着走</h3><canvas class="walk" id="walk-row" role="img" aria-label="按行走的过程"></canvas><p class="verdict" id="row-verdict"></p></div>
+          <div><h3>竖着走</h3><canvas class="walk" id="walk-col" role="img" aria-label="按列走的过程"></canvas><p class="verdict" id="col-verdict"></p></div>
+        </div>
+        <p class="verdict" id="race-verdict" role="status"></p>
+        <figcaption><i class="key held" aria-hidden="true"></i>此刻在缓存里，<i class="key done" aria-hidden="true"></i>已经加过、不在缓存里了。在缓存里拿到算 4 跳，去内存拿算 300 跳。</figcaption>
+      </figure>
+    </section>
+
+    <section class="yours"><div class="wrap">
+      <h2>你这台电脑也吃这一套吗</h2>
+      <div class="prose">
+        <p>一张 4096 × 4096 的大表，1600 多万个数，占 64 MB。全部加一遍，先横着走，再竖着走。猜猜竖着走要慢多少？</p>
+      </div>
+      <div class="controls go" id="guess"></div>
+      <div class="readout" id="rowcol" hidden>
+        <div class="bars" id="rowcol-bars"></div>
+        <p id="rowcol-text" role="status"></p>
+      </div>
+      <h2 class="second">把你的缓存画出来</h2>
+      <div class="prose">
+        <p>让处理器在一块内存里跳着读，每次读到的数就是下一次要去的地方，它没法提前猜。这块内存从 8 KB 慢慢加大，每装不下一层缓存，读一次的时间就上一级台阶。</p>
+      </div>
+      <button class="btn solid go" type="button" id="stairs">开始画，大约五秒</button>
+      <div class="readout" id="stairs-out" hidden>
+        <svg id="stairs-chart" role="img" aria-label="读一次内存要多久"></svg>
+        <p id="stairs-text" role="status"></p>
+      </div>
+    </div></section>
+  </main>
+
+  <nav class="next" aria-label="下一章"><div class="wrap">
+    <p>一个程序现在能跑得飞快了。可你的电脑上同时开着几百个程序，处理器只有几个核心。要是有个程序拿到处理器就不撒手呢？</p>
+    <a href="07-interrupt.html">中断</a>
+  </div></nav>
+
+  <script src="../js/core/cache.js"></script>
+  <script src="../js/core/probe.js"></script>
+  <script src="../js/ui/glyphs.js"></script>
+  <script src="../js/ui/ui.js"></script>
+  <script src="../js/pages/06-cache.js"></script>
+</body>
+</html>
